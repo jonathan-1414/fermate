@@ -399,6 +399,8 @@ Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
 - *Nach der Beta:* Liedtext, Akkordsymbole mit Begleitung, Audio- und MusicXML-Export, Teilen
   per Link, Metronom, Einzähler, Schleife, Bildschirmklaviatur, Transponieren (des Stücks),
   PWA, Aufgaben der Lehrkraft, Hördiktat.
+  Zuerst kommen Transponieren, MP3-Export, Liedtext, Akkordsymbole und Eingabe über die
+  Tastatur (Abschnitt 9, festgelegt 24.11.2026).
   „Takt kopieren“ ist seit 22.11.2026 vorgezogen: Markieren (auch über die Taktnummern),
   Kopieren, Einfügen und Löschen gehören jetzt zur Beta (siehe „Eingabe“).
 - Alle Punkte vor dem Bauen sind geklärt (21.11.2026); nächster Schritt: Arbeitsschritte der Beta.
@@ -507,7 +509,7 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
 
 **Leisten (beschlossen 21.11.2026):**
 - **Oben** (alles, was das ganze Stück betrifft): ganz links die Wortmarke | Abspielen, Tempo,
-  Swing, Mischpult | Kleiner, Größer | Rückgängig, Wiederholen, Notennamen | ganz rechts Neu (+), Speichern und teilen, Einstellungen (nur
+  Swing, Mischpult | Kleiner, Größer | Rückgängig, Wiederholen, Notennamen, Text (Liedtext, nach der Beta) | ganz rechts Neu (+), Speichern und teilen, Einstellungen (nur
   Symbole). „+“ öffnet eine Auswahl: Neue Partitur, Datei öffnen (geändert 22.11.2026).
 - **Unten** (Schreiben, nah an der Hand): Ganze, Halbe, Viertel, Achtel, Sechzehntel, Punkt,
   Triole, Haltebogen | Kreuz, Be, Auflösung | Ton höher, Ton tiefer, Oktave höher, Oktave
@@ -723,6 +725,15 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
   übersprungen. Keine Haltelinie bei Silben über mehrere Noten. Tonhöhe oder Wert ändern behält
   die Silbe, Löschen oder Überschreiben entfernt sie. Notennamen stehen zwischen Notenzeile
   und Liedtext.
+  Ergänzt am 24.11.2026 (nach der Beta):
+  - Button „Text“ (beschriftet) in der **oberen Leiste** neben „Notennamen“.
+  - **iPad-Tastatur:** Die Return-Taste oder ein Tipp aufs Notenblatt beendet die Eingabe, kein
+    eigener „Fertig“-Button. Die Ansicht wandert so, dass die Note über der Tastatur sichtbar
+    bleibt.
+  - **Kopieren und Einfügen** nehmen die Silben mit (z. B. Kanon).
+  - Text ist unter jeder Notenzeile möglich, beim Klavier also unter beiden Zeilen.
+  - Ton höher/tiefer, Oktave und Transponieren behalten die Silbe.
+  - Im PDF steht der Liedtext unter den Noten; Zeilen mit Text bekommen dafür Platz.
 - **Akkordsymbole** (beschlossen 21.11.2026): gehören zum Stück (Takt + Zählzeit), nicht zu
   einer Note, und stehen über der obersten Notenzeile; nur auf Zählzeiten (im 6/8 zwei pro
   Takt). Grundton mit Kreuz/Be, Arten Dur, Moll, 7, m7, maj7, sus4, vermindert. Deutsche
@@ -809,3 +820,20 @@ Tests für die Programmlogik. **Modul 1 muss nach jedem Schritt unverändert fun
     Hochformat, Ladezeiten der Klänge.
 
 Nach Schritt 10 beginnt der Beta-Test.
+
+## 9. Arbeitsschritte nach der Beta
+
+Gleiche Arbeitsweise wie in den Abschnitten 7 und 8. Reihenfolge festgelegt am 24.11.2026,
+Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta“ aus Abschnitt 5 warten vorerst.
+
+1. **Transponieren des Stücks** (Abschnitt 5, „Transponieren des Stücks“): nutzt die Rechnung
+   der transponierenden Instrumente.
+2. **Audio-Export als MP3** (Abschnitt 2, Zeile „Audio-Export“): Stereo, 128 kbit/s, bei der
+   Abgabe wählbar, mit lamejs.
+3. **Liedtext** (Abschnitt 5, „Liedtext“): Datenmodell (`lyric`), Eingabe mit Tastatur,
+   Darstellung, PDF.
+4. **Akkordsymbole mit Begleitung** (Abschnitt 5, „Akkordsymbole“): Datenmodell
+   (`chordSymbols`, `accompaniment`), Eingabe, Darstellung, Begleitung im Mischpult, PDF.
+5. **Noteneingabe über die Tastatur** (iPad-Tastatur oder Computer), z. B. „4“ für Viertel,
+   „c“ für die Note c. Einzelheiten (Tastenbelegung, Oktaven, Vorzeichen, Pausen) werden vor
+   dem Bau geklärt.
