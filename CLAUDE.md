@@ -399,8 +399,8 @@ Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
 - *Nach der Beta:* Liedtext, Akkordsymbole mit Begleitung, Audio- und MusicXML-Export, Teilen
   per Link, Metronom, Einzähler, Schleife, Bildschirmklaviatur, Transponieren (des Stücks),
   PWA, Aufgaben der Lehrkraft, Hördiktat.
-  Zuerst kommen Transponieren, MP3-Export, Liedtext, Akkordsymbole und Eingabe über die
-  Tastatur (Abschnitt 9, festgelegt 24.11.2026).
+  Zuerst kommen Transponieren, MP3-Export, Liedtext, Akkordsymbole, Eingabe über die
+  Tastatur und der Modul-Baukasten (Abschnitt 9, festgelegt 24.11.2026).
   „Takt kopieren“ ist seit 22.11.2026 vorgezogen: Markieren (auch über die Taktnummern),
   Kopieren, Einfügen und Löschen gehören jetzt zur Beta (siehe „Eingabe“).
 - Alle Punkte vor dem Bauen sind geklärt (21.11.2026); nächster Schritt: Arbeitsschritte der Beta.
@@ -759,6 +759,26 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
   (Melodie hören ohne Notenbild, mitschreiben, vergleichen).
 - PWA, offline nutzbar, Klänge zwischengespeichert.
 
+**Module aus der Vollversion, Modul-Baukasten (Vorhaben, beschlossen 24.11.2026):** Lehrkräfte
+sollen selbst Module anlegen können, indem sie Funktionen der Vollversion abschalten, die nicht
+gebraucht werden (Schüler.innen sollen nicht überfordert werden).
+- **Der Link ist das Modul:** Eine eigene Seite für Lehrkräfte (z. B. `…/?baukasten`) bietet
+  Vorlagen (z. B. „Modul 1“-ähnlich, „Melodie mit Vorzeichen“, „Vollversion“) und Häkchen zum
+  Abschalten. Daraus entsteht ein Link, in dem die Schalter verschlüsselt stecken, für die
+  Lernplattform oder als QR-Code (QR-Bibliothek nur nach Rückfrage). Kein Server, kein Konto.
+- **Schalter in Gruppen** (etwa 10–15, nicht jede Funktion einzeln), z. B. Punktierungen,
+  Triolen, Vorzeichen, mehrere Instrumente, Bearbeiten (Kopieren, Einfügen, Ton höher/tiefer),
+  Wiedergabe (Mischpult, Swing), Liedtext, Notennamen (immer, kurz, nie). Die genaue Liste wird
+  vor dem Bau geklärt.
+- Abgeschaltete Funktionen blendet die App aus, und das Modell lehnt sie ab (wie bisher).
+- **Dateien und Speichern:** Eine Datei öffnet sich, wenn ihr Inhalt im aktuellen Modul erlaubt
+  ist, sonst kurzer Hinweis (statt des Vergleichs der Modul-Kennung). Jeder Modul-Link bekommt
+  einen eigenen Speicherplatz im Browser.
+- **Modul 1 bleibt, wie es ist** (Zusammenrücken, Takt-Prüfung). Module aus dem Baukasten
+  arbeiten wie die Vollversion (Überschreiben, sichtbare Pausen).
+- Dass Schüler.innen den Link verändern, wird erschwert, aber nicht ausgeschlossen (nicht nötig).
+- Später kann der Link auch eine Vorlage-Partitur mitbringen (siehe „Aufgaben der Lehrkraft“).
+
 ## 6. Ausdrücklich ausgeschlossen (in keinem Modul)
 
 Dynamik, Artikulation (auch Bindebögen), Verzierungen, Agogik (Ritardando, Fermate als Zeichen; der Name der App ist davon unberührt),
@@ -837,3 +857,9 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
 5. **Noteneingabe über die Tastatur** (iPad-Tastatur oder Computer), z. B. „4“ für Viertel,
    „c“ für die Note c. Einzelheiten (Tastenbelegung, Oktaven, Vorzeichen, Pausen) werden vor
    dem Bau geklärt.
+6. **Module aus der Vollversion** (Abschnitt 5, „Modul-Baukasten“), in drei Stufen:
+   a) alle Funktionen der Vollversion intern abschaltbar machen (Schalter in `ModuleConfig`,
+      Leisten blenden aus, Modell lehnt ab), noch ohne Baukasten;
+   b) zwei oder drei feste Module festlegen und im Unterricht ausprobieren, um zu sehen, welche
+      Schalter gebraucht werden;
+   c) die Baukasten-Seite für Lehrkräfte, mit diesen Modulen als Vorlagen, erzeugt den Link.
