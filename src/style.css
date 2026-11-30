@@ -384,6 +384,12 @@ body {
   fill: var(--text);
 }
 
+/* Undo and redo alone: as large as the other symbols (with a label they are smaller). */
+.tool.icon svg[width='18'] {
+  width: 24px;
+  height: 24px;
+}
+
 /* Lyrics below the notes, and the field for typing them (full version) */
 #score .vf-lyric text {
   font-family: var(--font);

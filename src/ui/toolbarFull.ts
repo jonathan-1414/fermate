@@ -134,8 +134,9 @@ export function createFullToolbar(top: HTMLElement, bottom: HTMLElement, actions
   // Lupe + / Lupe −: the music larger or smaller (instead of two fingers, 23.11.2026).
   const zoomInButton = iconButton('Größer', ICONS.zoomIn, actions.zoomIn);
   const zoomOutButton = iconButton('Kleiner', ICONS.zoomOut, actions.zoomOut);
-  const undoButton = button('Rückgängig', actions.undo, { svg: ICONS.undo });
-  const redoButton = button('Wiederholen', actions.redo, { svg: ICONS.redo });
+  // Only their symbols (30.11.2026, makes room for "Text").
+  const undoButton = iconButton('Rückgängig', ICONS.undo, actions.undo);
+  const redoButton = iconButton('Wiederholen', ICONS.redo, actions.redo);
   const namesButton = button('Notennamen', actions.showNoteNames);
   namesButton.classList.add('timed');
   const namesBar = document.createElement('span');

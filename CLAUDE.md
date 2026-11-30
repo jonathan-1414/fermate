@@ -89,10 +89,11 @@ Teil des Bildschirms ein, alles andere tritt zurück.
   nur ihre bekannten Symbole (zwei Blätter, Klemmbrett; seit 23.11.2026, spart Platz in der
   Leiste). Ebenso in der oberen Leiste (seit 23.11.2026): „Abspielen“ (Dreieck, beim Spielen
   Quadrat, beim Laden drei Punkte), „Mischpult“ (drei Schieberegler), „Kleiner“ und „Größer“
-  (Lupe mit − bzw. +). „Ton höher“ und „Ton tiefer“ zeigen einen Notenkopf zwischen
+  (Lupe mit − bzw. +), „Rückgängig“ und „Wiederholen“ (gebogener Pfeil, seit 30.11.2026).
+  „Ton höher“ und „Ton tiefer“ zeigen einen Notenkopf zwischen
   Notenlinien mit Pfeil nach oben bzw. unten. Der Haltebogen zeigt nur einen großen Bogen (seit 23.11.2026, rechts
   neben „Triole“). Punkt, Triole, Akkord und Löschen behalten ihre
-  Beschriftung, ebenso Tempo, Swing, Rückgängig, Wiederholen und Notennamen. Modul 1 bleibt
+  Beschriftung, ebenso Tempo, Swing, Notennamen und Text. Modul 1 bleibt
   beschriftet.
 - **Wortmarke** (23.11.2026, Entwurf aus Jonathans Logo-Projekt): ganz links in der oberen
   Leiste, in Modul 1 und der Vollversion, „ferm“, statt des „a“ ein Fermaten-Zeichen in
