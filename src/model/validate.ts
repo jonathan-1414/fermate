@@ -3,6 +3,7 @@ import { eventTicks, isValidDuration } from './duration';
 import { toItems } from './items';
 import { isValidPickup, measureLengths } from './meter';
 import { entryRange, instrumentById } from './instruments';
+import { isValidLyric } from './lyrics';
 import { pitchToMidi } from './pitch';
 import { canTranspose } from './transpose';
 import type { Duration, Part, Pitch, Score, ScoreEvent } from './types';
@@ -77,6 +78,7 @@ function isValidEvent(e: unknown, module: ModuleConfig, range: { low: number; hi
   if (e.kind === 'rest') return e.auto === false;
   if (e.kind !== 'note' || (e.tieToNext !== undefined && typeof e.tieToNext !== 'boolean')) return false;
   if (e.tieToNext && !module.ties) return false;
+  if (e.lyric !== undefined && (!module.lyrics || !isValidLyric(e.lyric))) return false;
   const pitches = e.pitches;
   if (!Array.isArray(pitches) || pitches.length < 1 || (pitches.length > 1 && !chords)) return false;
   return pitches.every((p) => isValidPitch(p) && pitchToMidi(p as Pitch) >= range.low && pitchToMidi(p as Pitch) <= range.high);

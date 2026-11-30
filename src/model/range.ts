@@ -237,7 +237,7 @@ export function pasteClip(score: Score, module: ModuleConfig, at: Position, clip
       if (item.kind === 'note') {
         const note = fitNote(item.event);
         if (note === 'out') return fail('out-of-range');
-        const error = writeNote(ctx, position, note!.pitches, note!.duration, note!.tieToNext === true);
+        const error = writeNote(ctx, position, note!.pitches, note!.duration, note!.tieToNext === true, note!.lyric);
         if (error) return error;
       } else {
         if (place.tick % grid !== 0 || place.tick + 3 * item.unit > lengths[place.measure]) return fail('triplet-position');

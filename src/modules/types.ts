@@ -15,6 +15,7 @@ export interface ModuleConfig {
   dotted: boolean;
   triplets: boolean;
   ties: boolean;
+  lyrics: boolean; // text below the notes
   pickup: boolean;
   manualRests: boolean;
   accidentals: Array<-1 | 1>;

@@ -19,6 +19,7 @@ export const voll: ModuleConfig = {
   dotted: true,
   triplets: true,
   ties: true,
+  lyrics: true,
   pickup: true,
   manualRests: false, // rests always come automatically
   accidentals: [-1, 1],

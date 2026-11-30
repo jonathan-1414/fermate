@@ -14,6 +14,7 @@ export const modul1: ModuleConfig = {
   dotted: false,
   triplets: false,
   ties: false,
+  lyrics: false,
   pickup: false,
   manualRests: false,
   accidentals: [],

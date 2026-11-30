@@ -1,5 +1,6 @@
 import {
   Accidental,
+  Annotation,
   BarlineType,
   Beam,
   CanvasContext,
@@ -23,13 +24,15 @@ import { toItems } from '../model/items';
 import { soundingParts } from '../model/mix';
 import { placeEvents } from '../model/measure';
 import { fullMeasureLength, isCompound, measureLengths } from '../model/meter';
+import { splitLyric } from '../model/lyrics';
 import { germanNoteName } from '../model/noteName';
+import { diatonicIndex, pitchAtStaffPosition } from '../model/pitch';
 import { shareAPitch, staffEvents } from '../model/sequence';
 import { allStaves, partOfStaff } from '../model/staves';
 import type { Part, Position, Score, ScoreEvent, Staff, TimeSignature } from '../model/types';
 import type { MeasureLayout, ScoreLayout } from './layout';
 import type { RenderOptions } from './renderScore';
-import { breakIntoSystems, stretchFactor } from './systems';
+import { breakIntoSystems, spreadApart, stretchFactor } from './systems';
 
 /**
  * Draws the score of the full version: every staff one long line to the right
@@ -95,6 +98,8 @@ export interface StaffLayout extends ScoreLayout {
   index: number;
   top: number;
   bottom: number;
+  /** Baseline of the text below the staff (also where text would go if there is none). */
+  lyricY: number;
 }
 
 export interface FullLayout {
@@ -111,6 +116,8 @@ export interface FullRenderOptions extends RenderOptions {
   playingList: Position[];
   /** Screen pixels per drawing unit. */
   zoom: number;
+  /** Text is being typed under this note: its staff gets room, its own syllable is not drawn. */
+  typing?: Position | null;
   /** A marking (several notes): staves and the stretch from `from` up to `to` (not incl.). */
   /** Measures marked on their numbers: their number buttons are shown light orange. */
   markedMeasures?: { first: number; last: number } | null;
@@ -157,6 +164,116 @@ function toStaveNote(event: ScoreEvent, staff: Staff, part: Part | undefined, ke
   return note;
 }
 
+/** In drawing units (VexFlow would read a plain number as points). */
+export const LYRIC_SIZE = 15;
+const LYRIC_FONT = 'Nunito, sans-serif';
+/** Room kept between two syllables. */
+const LYRIC_GAP = 8;
+let measuring: CanvasRenderingContext2D | null = null;
+
+function lyricWidth(text: string): number {
+  measuring ??= document.createElement('canvas').getContext('2d');
+  if (!measuring) return text.length * LYRIC_SIZE * 0.6;
+  measuring.font = `${LYRIC_SIZE}px ${LYRIC_FONT}`;
+  return measuring.measureText(text).width;
+}
+
+/** Only keeps room for a syllable below its note; the text itself is drawn by drawLyrics. */
+class LyricRoom extends Annotation {
+  constructor(private readonly syllable: string) {
+    super(syllable);
+  }
+  override getWidth(): number {
+    const { text, hyphen } = splitLyric(this.syllable);
+    // (Centred below the note: room for a dash on the right counts on both sides.)
+    return lyricWidth(text) + LYRIC_GAP + (hyphen ? 2 * lyricWidth('-') : 0);
+  }
+  override draw(): void {
+    this.setRendered();
+  }
+}
+
+/**
+ * VexFlow spaces notes by their value and may give too little room to long syllables on
+ * short notes. Where a measure has text, notes that stand too close are moved apart (the
+ * measure is wide enough for all of them, see naturalWidths).
+ */
+function makeRoomForLyrics(formatter: Formatter, column: PreparedStaff[], stave: Stave): void {
+  if (!column.some((p) => p.events.some((e) => e.kind === 'note' && e.lyric !== undefined))) return;
+  const { list, map } = formatter.getTickContexts()!;
+  const contexts = list.map((tick) => map[tick]);
+  const metrics = contexts.map((c) => c.getMetrics());
+  const end = stave.getNoteEndX() - stave.getNoteStartX() - Stave.defaultPadding / 2;
+  const moved = spreadApart(
+    contexts.map((c) => c.getX()),
+    metrics.map((m) => ({ left: m.totalLeftPx, right: m.notePx + m.totalRightPx })),
+    end,
+  );
+  contexts.forEach((c, i) => c.setX(moved[i]));
+}
+
+/** How far the text's baseline lies below the bottom line, and how much higher that makes the band. */
+interface LyricPlace {
+  baseline: number;
+  extra: number;
+}
+
+/**
+ * The text of a staff stands on one line below its lowest note. On the screen there is
+ * room above it for the note names (one line; chords only while the names are shown).
+ */
+function lyricPlace(staff: Staff, shown: boolean, names: 'none' | 'room' | 'shown'): LyricPlace {
+  const bottomLine = diatonicIndex(pitchAtStaffPosition(staff.clef, 8));
+  let lowest = 0; // of all notes, below the bottom line (drawing units)
+  let tones = 1;
+  for (const event of staff.measures.flat()) {
+    if (event.kind !== 'note') continue;
+    lowest = Math.max(lowest, (bottomLine - diatonicIndex(event.pitches[0])) * 5);
+    tones = Math.max(tones, event.pitches.length);
+  }
+  const forNames = names === 'none' ? 0 : 42 + (names === 'shown' ? (tones - 1) * 14 : 0);
+  // (40: stems and beams pointing down reach about 25 units below the staff.)
+  const baseline = Math.max(40, lowest + 20, forNames);
+  // The band has 30 units below the bottom line anyway.
+  return { baseline, extra: shown ? Math.max(0, baseline + 8 - (ROW - STAVE_OFFSET - 40)) : 0 };
+}
+
+const hasLyrics = (staff: Staff) => staff.measures.some((m) => m.some((e) => e.kind === 'note' && e.lyric !== undefined));
+
+/**
+ * The text below a staff. A dash stands in the middle between two syllables of a word;
+ * where the next one is missing or on another line of the PDF, right behind its syllable.
+ */
+function drawLyrics(
+  staff: Staff,
+  prepared: PreparedStaff[],
+  baselineY: number,
+  contextOf: (measure: number) => RenderContext,
+  skip: { measure: number; tick: number } | null,
+): void {
+  const events = staffEvents(staff);
+  const notes = drawnNotes(staff, prepared);
+  const sung = events.flatMap(({ event, measure, tick }, i) => {
+    if (event.kind !== 'note' || event.lyric === undefined) return [];
+    const { text, hyphen } = splitLyric(event.lyric);
+    const center = (notes[i].getNoteHeadBeginX() + notes[i].getNoteHeadEndX()) / 2;
+    const width = lyricWidth(text);
+    return [{ text, hyphen, measure, ctx: contextOf(measure), left: center - width / 2, right: center + width / 2, hidden: skip?.measure === measure && skip.tick === tick }];
+  });
+  sung.forEach((s, k) => {
+    s.ctx.openGroup('lyric');
+    s.ctx.setFont(LYRIC_FONT, `${LYRIC_SIZE}px`);
+    if (!s.hidden) s.ctx.fillText(s.text, s.left, baselineY);
+    if (s.hyphen) {
+      const next = sung[k + 1];
+      const dash = lyricWidth('-');
+      const x = next && next.ctx === s.ctx ? (s.right + next.left - dash) / 2 : s.right + 1;
+      s.ctx.fillText('-', x, baselineY);
+    }
+    s.ctx.closeGroup();
+  });
+}
+
 /** Adds a CSS class to a drawn note (also to its stem, which a beam draws separately). */
 function markNote(note: StaveNote, className: string): void {
   note.getSVGElement()?.classList.add(className);
@@ -192,6 +309,7 @@ function prepareStaff(
     (signs[i] ?? []).forEach((sign, k) => {
       if (event.kind === 'note' && sign) notes[i].addModifier(new Accidental(ACCIDENTAL_CODES[sign]), k);
     });
+    if (event.kind === 'note' && event.lyric !== undefined) notes[i].addModifier(new LyricRoom(event.lyric), 0);
     // In a chord only the selected tone is drawn in the accent colour.
     if (selection && starts[i] === selection.tick && event.kind === 'note' && event.pitches.length > 1) {
       const accent = cssColor('--accent');
@@ -226,13 +344,13 @@ function naturalWidths(score: Score, formatters: Array<{ minWidth: number }>): n
  * PDF with swing, a little room above the first staff for the swing mark (on the screen
  * the pressed "Swing" button is enough, 23.11.2026).
  */
-function staffTops(score: Score, print = false): number[] {
+function staffTops(score: Score, lyrics: LyricPlace[], print = false): number[] {
   const tops: number[] = [];
   let y = print && score.swing && !isCompound(score.timeSignature) ? SWING_ROOM : 0;
   allStaves(score).forEach((_, i) => {
     if (i > 0 && partOfStaff(score, i) !== partOfStaff(score, i - 1)) y += PART_GAP;
     tops.push(y);
-    y += ROW;
+    y += ROW + lyrics[i].extra;
   });
   return tops;
 }
@@ -293,8 +411,11 @@ export function renderFullScore(container: HTMLElement, sounding: Score, options
   container.classList.add('full-score');
   const staves = allStaves(score);
   const parts = staves.map((_, i) => partOfStaff(score, i));
-  const tops = staffTops(score);
-  const height = tops[tops.length - 1] + ROW;
+  const names = options.showNoteNames ? 'shown' : 'room';
+  const lyrics = staves.map((staff, s) => lyricPlace(staff, hasLyrics(staff) || options.typing?.staff === s, names));
+  const tops = staffTops(score, lyrics);
+  const bottoms = tops.map((t, s) => t + ROW + lyrics[s].extra);
+  const height = bottoms[bottoms.length - 1];
   const ts = score.timeSignature;
 
   // Prepare every measure of every staff, then give each measure the width its widest staff needs.
@@ -346,7 +467,7 @@ export function renderFullScore(container: HTMLElement, sounding: Score, options
   drawing.querySelector('svg')?.classList.add('music');
 
   const layout: FullLayout = {
-    staves: staves.map((_, s) => ({ index: s, top: tops[s], bottom: tops[s] + ROW, topLineY: 0, lineSpacing: 10, measures: [] })),
+    staves: staves.map((_, s) => ({ index: s, top: tops[s], bottom: bottoms[s], lyricY: tops[s] + STAVE_OFFSET + 40 + lyrics[s].baseline, topLineY: 0, lineSpacing: 10, measures: [] })),
     width: total,
     height,
   };
@@ -375,6 +496,7 @@ export function renderFullScore(container: HTMLElement, sounding: Score, options
       column.map((p) => p.voice),
       drawnStaves[0],
     );
+    makeRoomForLyrics(formatters[m].formatter, column, drawnStaves[0]);
 
     column.forEach((p, s) => {
       const stave = drawnStaves[s];
@@ -428,6 +550,8 @@ export function renderFullScore(container: HTMLElement, sounding: Score, options
   staves.forEach((staff, s) => {
     const notesOf = prepared.map((column) => column[s]);
     drawTies(ctx, staff, notesOf);
+    const typing = options.typing?.staff === s ? options.typing : null;
+    drawLyrics(staff, notesOf, layout.staves[s].lyricY, () => ctx, typing);
     if (options.showNoteNames) {
       drawNoteNames(ctx, staff, notesOf, layout.staves[s].topLineY + 4 * layout.staves[s].lineSpacing);
     }
@@ -612,8 +736,9 @@ export function renderFullSystemsToCanvases(sounding: Score, width: number, scal
   const score = writtenView(sounding);
   const staves = allStaves(score);
   const parts = staves.map((_, i) => partOfStaff(score, i));
-  const tops = staffTops(score, true).map((t) => t + PRINT_NUMBER_ROOM);
-  const height = tops[tops.length - 1] + ROW;
+  const lyrics = staves.map((staff) => lyricPlace(staff, hasLyrics(staff), 'none'));
+  const tops = staffTops(score, lyrics, true).map((t) => t + PRINT_NUMBER_ROOM);
+  const height = tops[tops.length - 1] + ROW + lyrics[lyrics.length - 1].extra;
   const ts = score.timeSignature;
   const signs = staves.map((staff, s) => accidentalsForStaff(staff, keys[s]));
   const count = staves[0].measures.length;
@@ -703,6 +828,7 @@ export function renderFullSystemsToCanvases(sounding: Score, width: number, scal
         firstStaff += part.staves.length;
       }
       formatters[m].formatter.formatToStave(column.map((p) => p.voice), drawn[0]);
+      makeRoomForLyrics(formatters[m].formatter, column, drawn[0]);
       column.forEach((p, s) => {
         p.voice.draw(ctx, drawn[s]);
         p.beams.forEach((beam) => beam.setContext(ctx).draw());
@@ -711,6 +837,11 @@ export function renderFullSystemsToCanvases(sounding: Score, width: number, scal
       x += w;
     });
     return { canvas, ctx };
+  });
+
+  staves.forEach((staff, s) => {
+    const notesOf = prepared.map((column) => column[s]);
+    drawLyrics(staff, notesOf, tops[s] + STAVE_OFFSET + 40 + lyrics[s].baseline, (m) => contexts[systemOf[m]].ctx, null);
   });
 
   // Ties; a tie over the end of a line is drawn in two halves.

@@ -44,6 +44,9 @@ export interface FullToolbarState {
   canPaste: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  /** "Text" works (a note is selected); pressed while text is being typed. */
+  canType: boolean;
+  typing: boolean;
   playing: boolean;
   /** Abspielen was tapped, the sounds are still loading. */
   loading: boolean;
@@ -68,6 +71,8 @@ export interface FullToolbarActions {
   undo(): void;
   redo(): void;
   showNoteNames(): void;
+  /** "Text": lyrics below the selected note. */
+  toggleText(): void;
   /** "+": new score or open a file. */
   openScoreMenu(): void;
   handIn(): void;
@@ -138,10 +143,14 @@ export function createFullToolbar(top: HTMLElement, bottom: HTMLElement, actions
   namesBar.setAttribute('aria-hidden', 'true');
   namesButton.prepend(namesBar);
 
+  const textButton = button('Text', actions.toggleText);
+  textButton.dataset.tool = 'text'; // tapping it does not end typing by itself
+  textButton.title = 'Liedtext unter die Note schreiben';
+  textButton.addEventListener('mousedown', (event) => event.preventDefault()); // the field keeps the focus
   const topMain = document.createElement('div');
   topMain.className = 'toolbar-main';
   topMain.append(group('Wiedergabe', playButton, tempoButton, swingButton, mixerButton),
-    group('Ansicht', zoomOutButton, zoomInButton), group('Bearbeiten', undoButton, redoButton, namesButton));
+    group('Ansicht', zoomOutButton, zoomInButton), group('Bearbeiten', undoButton, redoButton, namesButton, textButton));
   const corner = group(
     'Partitur',
     iconButton('Neu oder öffnen', ICONS.plus, actions.openScoreMenu),
@@ -235,6 +244,8 @@ export function createFullToolbar(top: HTMLElement, bottom: HTMLElement, actions
       chordButton.setAttribute('aria-pressed', String(state.chordMode));
       tieButton.setAttribute('aria-pressed', String(state.tie === true));
       deleteButton.disabled = !state.canDelete;
+      textButton.disabled = !state.canType;
+      textButton.setAttribute('aria-pressed', String(state.typing));
       copyButton.disabled = !state.canCopy;
       pasteButton.disabled = !state.canPaste;
       undoButton.disabled = !state.canUndo;

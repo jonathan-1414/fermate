@@ -79,15 +79,27 @@ function done(ctx: StaffContext): EditResult {
   return { ok: true, score: ctx.copy };
 }
 
-const noteOf = (pitches: Pitch[], duration: Duration, tieToNext = false): NoteEvent =>
-  tieToNext ? { kind: 'note', pitches, duration, tieToNext } : { kind: 'note', pitches, duration };
+const noteOf = (pitches: Pitch[], duration: Duration, tieToNext = false, lyric?: string): NoteEvent => ({
+  kind: 'note',
+  pitches,
+  duration,
+  ...(tieToNext ? { tieToNext } : {}),
+  ...(lyric !== undefined ? { lyric } : {}),
+});
 
 /**
  * Writes a note into the staff at a position, overwriting what is there (in the
  * context `ctx`). Triplets go into their group; a longer note overwrites what
- * follows and is tied over the bar line if needed.
+ * follows and is tied over the bar line if needed. A syllable stands under its start.
  */
-export function writeNote(ctx: StaffContext, at: Position, pitches: Pitch[], duration: Duration, tieToNext: boolean): Fail | null {
+export function writeNote(
+  ctx: StaffContext,
+  at: Position,
+  pitches: Pitch[],
+  duration: Duration,
+  tieToNext: boolean,
+  lyric?: string,
+): Fail | null {
   const ts = ctx.copy.timeSignature;
   const length = ctx.lengths[at.measure];
   const items = readItems(ctx.staff, at.measure);
@@ -98,7 +110,7 @@ export function writeNote(ctx: StaffContext, at: Position, pitches: Pitch[], dur
     if (group) {
       // Into an existing group: only the same kind of triplet, on one of its slots.
       if (group.unit !== ticks) return fail('triplet-mismatch');
-      group.slots[(at.tick - group.start) / group.unit] = noteOf(pitches, duration, tieToNext);
+      group.slots[(at.tick - group.start) / group.unit] = noteOf(pitches, duration, tieToNext, lyric);
       writeItems(ctx, at.measure, items);
       return null;
     }
@@ -108,7 +120,7 @@ export function writeNote(ctx: StaffContext, at: Position, pitches: Pitch[], dur
     if (at.tick + 3 * ticks > length) return fail('does-not-fit');
     const unit = ticks as 16 | 32;
     const kept = clearSpan(items, at.tick, at.tick + 3 * unit);
-    kept.push({ type: 'group', start: at.tick, unit, slots: [noteOf(pitches, duration, tieToNext), null, null] });
+    kept.push({ type: 'group', start: at.tick, unit, slots: [noteOf(pitches, duration, tieToNext, lyric), null, null] });
     writeItems(ctx, at.measure, kept);
     return null;
   }
@@ -118,7 +130,7 @@ export function writeNote(ctx: StaffContext, at: Position, pitches: Pitch[], dur
 
   if (at.tick + ticks <= length) {
     const kept = clearSpan(items, at.tick, at.tick + ticks);
-    kept.push({ type: 'note', start: at.tick, event: noteOf(pitches, duration, tieToNext) });
+    kept.push({ type: 'note', start: at.tick, event: noteOf(pitches, duration, tieToNext, lyric) });
     writeItems(ctx, at.measure, kept);
     return null;
   }
@@ -136,7 +148,9 @@ export function writeNote(ctx: StaffContext, at: Position, pitches: Pitch[], dur
     remaining -= end - start;
     pieces.forEach((piece, i) => {
       const last = remaining === 0 && i === pieces.length - 1;
-      kept.push({ type: 'note', start: piece.start, event: noteOf(pitches.map((p) => ({ ...p })), piece.duration, last ? tieToNext : true) });
+      const first = measure === at.measure && i === 0;
+      const event = noteOf(pitches.map((p) => ({ ...p })), piece.duration, last ? tieToNext : true, first ? lyric : undefined);
+      kept.push({ type: 'note', start: piece.start, event });
     });
     writeItems(ctx, measure, kept);
     measure++;
@@ -230,7 +244,7 @@ export function changeNoteDuration(score: Score, module: ModuleConfig, at: Posit
     if (group && group.start !== at.tick) return fail('inside-triplet');
   }
   removeNote(ctx, at);
-  const error = writeNote(ctx, at, note.pitches, duration, note.tieToNext === true);
+  const error = writeNote(ctx, at, note.pitches, duration, note.tieToNext === true, note.lyric);
   return error ?? done(ctx);
 }
 

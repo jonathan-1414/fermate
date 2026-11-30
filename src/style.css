@@ -384,6 +384,32 @@ body {
   fill: var(--text);
 }
 
+/* Lyrics below the notes, and the field for typing them (full version) */
+#score .vf-lyric text {
+  font-family: var(--font);
+  fill: var(--text);
+}
+.score-area.full .sheet {
+  position: relative;
+}
+.lyric-field {
+  position: absolute;
+  transform: translateX(-50%);
+  min-width: 48px;
+  padding: 0 4px;
+  line-height: 1.4;
+  text-align: center;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  outline: none;
+}
+.lyric-field[hidden] {
+  display: none;
+}
+
 /* Measure check below each measure */
 .status-row {
   position: relative;

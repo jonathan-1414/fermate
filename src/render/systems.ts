@@ -30,3 +30,21 @@ export function stretchFactor(natural: number, available: number, isLast: boolea
   if (isLast && natural < 0.6 * available) return 1;
   return available / natural;
 }
+
+/**
+ * Moves things on a line apart until none overlaps (each reaches `left` and `right` from its
+ * place): first to the right, and where the end is passed, back to the left. What has
+ * enough room stays where it is.
+ */
+export function spreadApart(places: number[], sizes: Array<{ left: number; right: number }>, end: number): number[] {
+  const result = [...places];
+  for (let i = 1; i < result.length; i++) {
+    result[i] = Math.max(result[i], result[i - 1] + sizes[i - 1].right + sizes[i].left);
+  }
+  let limit = end;
+  for (let i = result.length - 1; i >= 0; i--) {
+    result[i] = Math.min(result[i], limit - sizes[i].right);
+    limit = result[i] - sizes[i].left;
+  }
+  return result;
+}

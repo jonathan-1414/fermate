@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakIntoSystems, stretchFactor } from './systems';
+import { breakIntoSystems, stretchFactor, spreadApart } from './systems';
 
 describe('lines for printing', () => {
   it('puts as many measures on a line as fit', () => {
@@ -19,5 +19,16 @@ describe('lines for printing', () => {
     expect(stretchFactor(100, 300, true)).toBe(1);
     expect(stretchFactor(250, 300, true)).toBe(1.2);
     expect(stretchFactor(400, 300, false)).toBe(0.75);
+  });
+});
+
+describe('spreadApart', () => {
+  const size = { left: 5, right: 10 };
+  it('leaves what has enough room', () => {
+    expect(spreadApart([0, 20, 50], [size, size, size], 100)).toEqual([0, 20, 50]);
+  });
+  it('moves to the right, and back where the end is passed', () => {
+    expect(spreadApart([0, 5, 50], [size, size, size], 100)).toEqual([0, 15, 50]);
+    expect(spreadApart([0, 80, 85], [size, size, size], 100)).toEqual([0, 75, 90]);
   });
 });

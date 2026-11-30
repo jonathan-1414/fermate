@@ -137,7 +137,7 @@ interface Pitch {
 
 // Zielmodell der Vollversion (beschlossen 21.11.2026). Seit Schritt 1 der Beta nutzt der
 // Code dieses Modell, auch für Modul 1 (Dateiversion 2; Version 1 wird nicht mehr gelesen).
-// Noch nicht im Code: `lyric`, `chordSymbols`, `accompaniment` (kommen nach der Beta).
+// Noch nicht im Code: `chordSymbols`, `accompaniment` (kommen nach der Beta).
 // Im Code heißt `Event` `ScoreEvent` (der Browser hat schon einen Typ `Event`).
 
 // Gespeichert wird der gewählte Wert, die Ticks werden daraus berechnet.
@@ -149,7 +149,7 @@ interface Duration {
 
 type Event =
   | { kind: 'note'; pitches: Pitch[]; duration: Duration; tieToNext?: boolean;
-      lyric?: string }  // eine Silbe Liedtext (eine Strophe)
+      lyric?: string }  // eine Silbe Liedtext (eine Strophe); endet sie auf „-“, geht das Wort weiter
     // pitches: von unten nach oben sortiert, ohne doppelte Töne;
     // mehr als ein Ton nur, wenn das Instrument Akkorde erlaubt (Klavier)
   | { kind: 'rest'; duration: Duration; auto: boolean }; // auto = von der App aufgefüllte Lücke
@@ -739,6 +739,20 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
   - Text ist unter jeder Notenzeile möglich, beim Klavier also unter beiden Zeilen.
   - Ton höher/tiefer, Oktave und Transponieren behalten die Silbe.
   - Im PDF steht der Liedtext unter den Noten; Zeilen mit Text bekommen dafür Platz.
+
+  Gebaut 30.11.2026 (nur Vollversion), dabei festgelegt:
+  - „Text“ ist nur auf einer Note aktiv (auf Pausen ausgegraut) und beim Schreiben gedrückt, ein
+    zweiter Tipp beendet. Auf der zweiten Note eines Haltebogens beginnt die Eingabe an der ersten.
+  - Ein Eingabefeld unter der Note wandert mit; die Wiedergabe hält an. Leerzeichen im leeren Feld
+    überspringt die Note. Eine schon vorhandene Silbe steht markiert im Feld; Leerzeichen ohne
+    Änderung lässt sie samt Trennstrich stehen, leeren und weitergehen löscht sie. Mehrere Silben
+    auf einmal (eingefügter Text, Wortvorschläge) werden auf die Noten verteilt. Nach der letzten
+    Note endet die Eingabe.
+  - Ein Tipp aufs Notenblatt beendet nur die Eingabe, er ändert keine Note. Jede Silbe ist ein
+    Rückgängig-Schritt. Großschreibung und Korrektur der Tastatur sind im Feld abgeschaltet.
+  - Wird ein Haltebogen gesetzt, verliert die zweite Note ihre Silbe.
+  - Der Text steht auf einer Höhe unter der tiefsten Note der Zeile, auf dem Bildschirm bleibt
+    darüber Platz für die Notennamen. Noten mit langen Silben rücken auseinander.
 - **Akkordsymbole** (beschlossen 21.11.2026): gehören zum Stück (Takt + Zählzeit), nicht zu
   einer Note, und stehen über der obersten Notenzeile; nur auf Zählzeiten (im 6/8 zwei pro
   Takt). Grundton mit Kreuz/Be, Arten Dur, Moll, 7, m7, maj7, sus4, vermindert. Deutsche
@@ -855,7 +869,7 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
    der transponierenden Instrumente.
 2. **Audio-Export als MP3** (fertig 30.11.2026; Abschnitt 2, Zeile „Audio-Export“): Stereo, 256 kbit/s, bei der
    Abgabe wählbar, mit lamejs.
-3. **Liedtext** (Abschnitt 5, „Liedtext“): Datenmodell (`lyric`), Eingabe mit Tastatur,
+3. **Liedtext** (fertig 30.11.2026; Abschnitt 5, „Liedtext“): Datenmodell (`lyric`), Eingabe mit Tastatur,
    Darstellung, PDF.
 4. **Akkordsymbole mit Begleitung** (Abschnitt 5, „Akkordsymbole“): Datenmodell
    (`chordSymbols`, `accompaniment`), Eingabe, Darstellung, Begleitung im Mischpult, PDF.

@@ -32,6 +32,8 @@ export type ScoreEvent =
       pitches: Pitch[];
       duration: Duration;
       tieToNext?: boolean;
+      /** One syllable of text; a "-" at its end: the word goes on (see lyrics.ts). */
+      lyric?: string;
     }
   | { kind: 'rest'; duration: Duration; auto: boolean }; // auto = gap filled by the app
 

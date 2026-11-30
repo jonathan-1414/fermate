@@ -33,6 +33,7 @@ export function shareAPitch(a: ScoreEvent, b: ScoreEvent): boolean {
 /**
  * Removes ties that no longer lead anywhere: a tie needs a note right after it
  * (also over the bar line) with a pitch in common. The last note has no tie.
+ * A note tied over from before has no lyric of its own (it is sung on).
  * Changes the given staff.
  */
 export function cleanTies(staff: Staff): void {
@@ -41,7 +42,15 @@ export function cleanTies(staff: Staff): void {
     if (event.kind !== 'note' || !event.tieToNext) return;
     const next = events[i + 1]?.event;
     if (!next || !shareAPitch(event, next)) delete event.tieToNext;
+    else if (next.kind === 'note') delete next.lyric;
   });
+}
+
+/** Is the note at this index tied over from the one before? */
+export function isTiedFromBefore(events: Located[], i: number): boolean {
+  const before = events[i - 1]?.event;
+  const event = events[i]?.event;
+  return before?.kind === 'note' && before.tieToNext === true && event !== undefined && shareAPitch(before, event);
 }
 
 /** Index in staffEvents of the event that starts at this position, or -1. */

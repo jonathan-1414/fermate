@@ -23,6 +23,7 @@ import {
 import { pitchAtStaffPosition, pitchToMidi } from '../model/pitch';
 import { completeStaves, entryRange, instrumentById, partNames } from '../model/instruments';
 import { createEmptyScore } from '../model/score';
+import { finishSyllable, setLyric, lyricAt, lyricPosition, splitLyric, typeLyric } from '../model/lyrics';
 import { eventAtPosition, nextPosition, positionAtTick } from '../model/sequence';
 import { allStaves, partOfStaff, staffAt } from '../model/staves';
 import type { BaseValue, Duration, Pitch, Position, Score, ScoreEvent } from '../model/types';
@@ -44,7 +45,7 @@ import type { EditError, EditResult } from '../model/edit';
 import type { ModuleConfig } from '../modules/types';
 import { hitTest, staffPositionAt } from '../input/hitTest';
 import { attachScoreInput } from '../input/scoreInput';
-import { MAX_ZOOM, MIN_ZOOM, renderFullScore, setDrawingZoom, ZOOM, type FullLayout, type StaffLayout } from '../render/renderFull';
+import { LYRIC_SIZE, MAX_ZOOM, MIN_ZOOM, renderFullScore, setDrawingZoom, ZOOM, type FullLayout, type StaffLayout } from '../render/renderFull';
 import { clampZoom, scrollAfterZoom, zoomForWheel } from '../input/zoom';
 import { loadZoom, saveZoom } from '../storage/zoom';
 import { createPlayer } from '../playback/player';
@@ -57,6 +58,7 @@ import { hasAudio, renderAudio } from '../playback/offline';
 import { canShareFile, shareOrDownload } from '../export/share';
 import { askForMeta, askHandIn, confirm, showInfo, showMessage, showScoreMenu } from './dialogs';
 import { readFermateFile, type ReadError } from '../export/fermateFile';
+import { createLyricField } from './lyricField';
 import { createTimedReveal } from './timedReveal';
 import { createFullToolbar } from './toolbarFull';
 import { showMixer, showTempo } from './mixer';
@@ -359,6 +361,10 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     showNoteNames() {
       noteNames.start();
     },
+    toggleText() {
+      if (lyricField.isOpen()) endTyping();
+      else startTyping();
+    },
     openScoreMenu() {
       showScoreMenu({
         newScore: () => void newScore(),
@@ -533,6 +539,111 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     },
   });
 
+  // "Text": typing lyrics below the notes (CLAUDE.md, "Liedtext"). The field lies above the
+  // drawing, because the drawing is made anew after every change.
+  const lyricField = createLyricField(root.querySelector<HTMLElement>('.sheet')!, {
+    onInput(text) {
+      const typed = typeLyric(score, module, cursor, text);
+      if (typed.ended) {
+        keepTyped(typed.score);
+        closeTyping();
+        return;
+      }
+      if (samePosition(typed.at, cursor)) {
+        render(); // still in the same syllable: it may need more room
+        return;
+      }
+      keepTyped(typed.score);
+      cursor = typed.at;
+      lyricField.setValue(typed.rest ?? splitLyric(lyricAt(score, cursor)).text);
+      if (typed.rest !== null) lyricField.moveToEnd();
+      showSelectedValue();
+      render();
+    },
+    onEnd: () => endTyping(),
+  });
+
+  /** Keeps what was typed as one undo step, if it changed anything. */
+  function keepTyped(next: Score): void {
+    if (next !== score) commit({ ok: true, score: next });
+  }
+
+  function showSelectedValue(): void {
+    selectedByTap = true;
+    tone = 0;
+    noValueAt = null;
+    dotOnce = false;
+    duration = selectedNote()?.duration ?? duration;
+  }
+
+  /** Directly from the tap on "Text": only then the iPad opens its keyboard. */
+  function startTyping(): void {
+    const at = lyricPosition(score, cursor); // a tied note: where its tie begins
+    if (!at || !module.lyrics) return;
+    player.stop();
+    playedScore = null;
+    cursor = at;
+    marked = null;
+    showSelectedValue();
+    lyricField.open(splitLyric(lyricAt(score, cursor)).text);
+    render();
+    showMeasure(cursor.measure, cursor.staff);
+    applyScroll();
+    placeLyricField();
+  }
+
+  /** The last syllable is kept, the keyboard closes. */
+  function endTyping(): void {
+    if (!lyricField.isOpen()) return;
+    keepTyped(finishSyllable(score, module, cursor, lyricField.value(), false));
+    closeTyping();
+  }
+
+  function closeTyping(): void {
+    lyricField.close();
+    render();
+  }
+
+  /** The field below the note that is written under. */
+  function placeLyricField(): void {
+    if (!lyricField.isOpen()) return;
+    const band = layout?.staves[cursor.staff];
+    const note = band?.measures[cursor.measure]?.events.find((e) => e.tick === cursor.tick);
+    const matrix = scoreElement.querySelector<SVGSVGElement>('svg.music')?.getScreenCTM();
+    if (!band || !note || !matrix) return;
+    const point = new DOMPoint((note.headLeft + note.headRight) / 2, band.lyricY).matrixTransform(matrix);
+    lyricField.place(point.x, point.y, LYRIC_SIZE * zoom);
+  }
+
+  // Tapping anything else ends typing; on the music that is all the tap does (it must not
+  // change a note by mistake). "Text" itself switches it off again.
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!lyricField.isOpen() || lyricField.contains(event.target)) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-tool="text"]')) return;
+      const onMusic = target !== null && scoreElement.contains(target);
+      endTyping();
+      if (onMusic) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    { capture: true },
+  );
+
+  // The keyboard of the iPad covers the lower part of the page: the music gets only the
+  // height above it, so that the note with its field stays visible.
+  window.visualViewport?.addEventListener('resize', () => {
+    if (!lyricField.isOpen()) return;
+    render();
+    showMeasure(cursor.measure, cursor.staff);
+    applyScroll();
+    window.scrollTo(0, 0); // Safari may have moved the page when the keyboard came
+    placeLyricField();
+  });
+
   function restore(snapshot: Snapshot): void {
     // Undo and redo are for the notes only: the details (names, class, title) stay.
     score = { ...snapshot.score, meta: score.meta };
@@ -691,6 +802,11 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       const result = addChordTone(score, module, cursor, gesture.pitch);
       if (result.ok) return result.score;
     }
+    if (lyricField.isOpen()) {
+      // The syllable being typed keeps its room (it stands in the field, not in the drawing).
+      const result = setLyric(score, module, cursor, lyricField.value().padEnd(3, 'n'));
+      if (result.ok) return result.score;
+    }
     if (preview) {
       const result = writeNoteAt(score, module, preview.at, [preview.pitch], duration);
       if (result.ok) return result.score;
@@ -725,6 +841,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       showRests: true,
       measureCheck: false,
       selectedTone: tone,
+      typing: lyricField.isOpen() ? cursor : null,
       playingList,
       zoom,
       markedMeasures:
@@ -739,6 +856,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     player.prepare(score.parts.map((part) => part.instrument));
     fitHeight();
     followView();
+    placeLyricField();
     const ts = score.timeSignature;
     const note = selectedNote();
     const fits = (d: Duration) => isAllowedDuration(module, ts, d) && fitsTimeSignature(ts, d);
@@ -758,6 +876,8 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       canCopy: marked !== null && rangeHasNotes(score, marked),
       canOctave: note !== null || (marked !== null && rangeHasNotes(score, marked)),
       canPaste: clipboard !== null,
+      canType: module.lyrics && note !== null,
+      typing: lyricField.isOpen(),
       canUndo: history.canUndo(),
       canRedo: history.canRedo(),
       playing: playedScore !== null,
@@ -867,7 +987,13 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     const slack = area && sheet ? Math.max(0, area.clientHeight - 32 - sheet.offsetHeight) : 0;
     const free = window.innerHeight - (page - body.offsetHeight) + slack - 4;
     root.classList.remove('measuring');
-    body.style.maxHeight = `${Math.max(Math.round(130 * zoom), free)}px`;
+    let height = free;
+    if (lyricField.isOpen() && window.visualViewport) {
+      // Only down to the keyboard of the iPad (without one this is the whole page).
+      const visible = window.visualViewport.offsetTop + window.visualViewport.height;
+      if (visible < window.innerHeight - 100) height = Math.min(free, visible - body.getBoundingClientRect().top - 8);
+    }
+    body.style.maxHeight = `${Math.max(Math.round(130 * zoom), height)}px`;
   }
 
   /** Puts the music at the remembered scroll position and moves the frames in the overviews. */
@@ -883,6 +1009,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     scrollY = Math.min(Math.max(0, scrollY), Math.max(0, body.scrollHeight - body.clientHeight));
     body.scrollTop = scrollY;
     verticalOverview.setView(scrollY / body.scrollHeight, body.clientHeight / body.scrollHeight);
+    placeLyricField();
   }
 
   /** Scrolls just enough that this measure (of this staff) is on the screen. */
