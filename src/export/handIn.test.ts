@@ -1,4 +1,4 @@
-import { strFromU8 } from 'fflate';
+import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { createEmptyScore } from '../model/score';
 import { parseScore } from '../model/validate';
@@ -21,6 +21,22 @@ describe('hand-in files', () => {
   it('one format gives one file with the right name', async () => {
     const file = await buildHandIn(score(), ['fermate'], day);
     expect(file.name).toBe('7a_Mia-AnnaLena_2026-11-11.fermate');
+  });
+
+  it('the MP3 is made only when chosen; several formats come as one ZIP', async () => {
+    let made = 0;
+    const audio = async () => {
+      made++;
+      return new Uint8Array([1, 2, 3]);
+    };
+    await buildHandIn(score(), ['fermate'], day, audio);
+    expect(made).toBe(0);
+    const mp3 = await buildHandIn(score(), ['mp3'], day, audio);
+    expect([mp3.name, mp3.type, mp3.size]).toEqual(['7a_Mia-AnnaLena_2026-11-11.mp3', 'audio/mpeg', 3]);
+    const both = await buildHandIn(score(), ['fermate', 'mp3'], day, audio);
+    expect(both.name).toBe('7a_Mia-AnnaLena_2026-11-11.zip');
+    const files = unzipSync(new Uint8Array(await both.arrayBuffer()));
+    expect(Object.keys(files)).toEqual(['7a_Mia-AnnaLena_2026-11-11.fermate', '7a_Mia-AnnaLena_2026-11-11.mp3']);
   });
 
   it('the date is written the German way in the PDF', () => {

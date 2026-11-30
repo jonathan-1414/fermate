@@ -1,3 +1,4 @@
+import type { ExportFormat } from '../modules/types';
 import { cleanMeta, type Meta, type MetaError } from '../model/meta';
 
 /**
@@ -218,7 +219,7 @@ export function confirm(text: string, confirmLabel: string): Promise<boolean> {
   });
 }
 
-export type HandInFormat = 'fermate' | 'pdf';
+const FORMAT_LABELS: Record<ExportFormat, string> = { fermate: 'Fermate-Datei', pdf: 'PDF', mp3: 'Audio (MP3)' };
 
 /**
  * The hand-in dialog: choose the formats (none chosen at first), then share.
@@ -226,20 +227,23 @@ export type HandInFormat = 'fermate' | 'pdf';
  * directly from the tap (browsers only allow the share menu right after a touch).
  */
 export function askHandIn(options: {
-  fileName(formats: HandInFormat[]): string;
-  prepare(formats: HandInFormat[]): Promise<File>;
+  /** What the module offers. */
+  formats: ExportFormat[];
+  /** Formats that are not possible right now, with the reason. */
+  unavailable?: Partial<Record<ExportFormat, string>>;
+  fileName(formats: ExportFormat[]): string;
+  prepare(formats: ExportFormat[]): Promise<File>;
   canShare(file: File): boolean;
   deliver(file: File): Promise<void>;
 }): Promise<void> {
   return new Promise((resolve) => {
     const dialog = el('dialog', { className: 'dialog' });
-    const choices: Array<[HandInFormat, string]> = [
-      ['fermate', 'Fermate-Datei'],
-      ['pdf', 'PDF'],
-    ];
-    const boxes = choices.map(([format, label]) => {
-      const input = el('input', { type: 'checkbox', checked: false, value: format });
-      return { format, input, row: el('label', { className: 'check-row' }, input, label) };
+    const boxes = options.formats.map((format) => {
+      const reason = options.unavailable?.[format];
+      const input = el('input', { type: 'checkbox', checked: false, value: format, disabled: reason !== undefined });
+      const label = reason === undefined ? FORMAT_LABELS[format] : `${FORMAT_LABELS[format]} – ${reason}`;
+      const row = el('label', { className: reason === undefined ? 'check-row' : 'check-row muted-text' }, input, label);
+      return { format, input, row };
     });
     const nameLine = el('p', { className: 'dialog-text file-name' });
     const hint = el('p', { className: 'dialog-error' });
@@ -355,6 +359,15 @@ export function showInfo(): void {
       credit('VexFlow', 'https://github.com/vexflow/vexflow', ' (Notenbild), MIT-Lizenz'),
       credit('Tone.js', 'https://github.com/Tonejs/Tone.js', ' (Wiedergabe), MIT-Lizenz'),
       credit('jsPDF', 'https://github.com/parallax/jsPDF', ' (PDF), MIT-Lizenz'),
+      credit(
+        'lamejs',
+        'https://github.com/shijinyu/lamejs',
+        ' (MP3), auf Grundlage von ',
+        externalLink('LAME', 'https://lame.sourceforge.io'),
+        ', Lizenz: ',
+        externalLink('LGPL 3.0', 'https://www.gnu.org/licenses/lgpl-3.0.html'),
+        '. Unverändert verwendet.',
+      ),
       credit('fflate', 'https://github.com/101arrowz/fflate', ' (ZIP), MIT-Lizenz'),
     ),
     el('div', { className: 'dialog-actions' }, ok),

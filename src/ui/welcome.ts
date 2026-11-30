@@ -71,7 +71,7 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         item('Schreiben und hören:', 'Jede Melodie lässt sich sofort mit echten Instrumentenklängen abspielen.'),
         item('Bewusst reduziert:', 'nur, was im Unterricht gebraucht wird. Bis zu 10 Instrumente, Klavier mit Akkorden, gängige Takt- und Tonarten.'),
         item('Ruhig gestaltet:', 'Das Notenbild steht im Mittelpunkt.'),
-        item('Ohne Konto:', 'Alles bleibt auf dem Gerät. Speichern als Datei, PDF, Weitergabe über das Teilen-Menü. Export als Audiodatei folgt.'),
+        item('Ohne Konto:', 'Alles bleibt auf dem Gerät. Speichern als Datei, PDF oder Audio (MP3), Weitergabe über das Teilen-Menü.'),
       ),
       el('h3', { textContent: 'So geht’s' }),
       el(

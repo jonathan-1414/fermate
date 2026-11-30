@@ -36,7 +36,7 @@ Weitere Module entstehen danach durch Reduzieren oder leichtes Abändern der Vol
 | Klänge | Samples aus *tonejs-instruments* (nbrosowsky), nur eine Auswahl von Tönen pro Instrument in `public/samples/<instrument>/` (Liste in `src/playback/samples.ts`, Herkunft in `public/samples/LICENSE.txt`). Modul 1 lädt nur seine 11 Klavier-Töne. Lizenz CC BY 3.0 → Namensnennung auf der Info-Seite |
 | PDF | jsPDF; das Notenbild wird mit VexFlow auf ein Canvas gezeichnet und als Bild (~300 dpi) eingebettet. svg2pdf.js entfällt, weil es die Notenschrift Bravura (nur WOFF2) nicht einbetten kann |
 | ZIP | fflate |
-| Audio-Export (nach der Beta) | MP3, Stereo, 128 kbit/s (beschlossen 24.11.2026, statt WAV: rund ein Zehntel der Größe; Stereo hält Panorama/Hall offen, obwohl die Samples heute mono sind). Das Stück wird mit `Tone.Offline` berechnet und mit *lamejs* (`@breezystack/lamejs`, LGPL → Info-Seite) umgewandelt. Die Bibliothek wird erst geladen, wenn bei der Abgabe „Audio“ gewählt ist. Paket ist freigegeben |
+| Audio-Export (nur Vollversion, gebaut 30.11.2026) | MP3, Stereo, 128 kbit/s, 44,1 kHz (beschlossen 24.11.2026, statt WAV: rund ein Zehntel der Größe; Stereo hält Panorama/Hall offen, obwohl die Samples heute mono sind). Das Stück wird mit Tone.js ohne Abspielen berechnet (`Tone.OfflineContext`, in Abschnitten von 2 Sekunden, weil ein langes Stück am Stück minutenlang dauern würde) und mit *lamejs* (`@breezystack/lamejs`, LGPL → Info-Seite) umgewandelt. Die Bibliothek wird erst geladen, wenn bei der Abgabe „Audio (MP3)“ gewählt ist |
 | Teilen | Web Share API mit Dateien (`navigator.share({ files })`), Rückfall: Download |
 | Tests | Vitest |
 | Hosting | statisch über GitHub Pages, kein Server |
@@ -456,8 +456,7 @@ Testphase), bei einer neuen Partitur vor dem Startassistenten; außerdem über d
 der Button „Los geht’s“ steht fest darunter (Safari scrollte sonst bis zum Button). Inhalt: große Wortmarke, Unterzeile „Notensatz für den Musikunterricht,
 schlicht, fürs iPad gemacht“, hell-orange hinterlegt „Testversion: Fermate wird gerade erprobt.
 Manches ändert sich noch, Rückmeldungen sind willkommen.“, vier
-Kernpunkte (Schreiben und hören, Bewusst reduziert, Ruhig gestaltet, Ohne Konto; Export als
-Audiodatei folgt), „So geht’s“ mit drei Sätzen und für das Markieren ein ruhendes Bild in drei
+Kernpunkte (Schreiben und hören, Bewusst reduziert, Ruhig gestaltet, Ohne Konto), „So geht’s“ mit drei Sätzen und für das Markieren ein ruhendes Bild in drei
 Schritten (erste Note antippen, auf der letzten den Finger kurz liegen lassen, markiert) plus
 „Ganze Takte: auf die Taktnummer tippen“. Geschlossen mit „Los geht’s“ (aus dem Menü:
 „Schließen“). Modul 1 hat keine Begrüßungsseite.
@@ -501,6 +500,10 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
   danach Rückfrage „Die aktuelle Partitur wird ersetzt“. Dateien eines anderen Moduls
   (z. B. aus Modul 1) und kaputte Dateien werden mit einem kurzen Hinweis abgelehnt.
   Rückgängig gilt danach erst für neue Änderungen.
+- **Audio (MP3)** (gebaut 30.11.2026): dritte Wahl unter „Speichern und teilen“, Dateiname und ZIP
+  wie sonst. Immer das ganze Stück, es klingt wie „Abspielen“ mit Tempo, Swing und Mischpult
+  (Lautstärke, Stumm, Solo). Wäre das Stück zu laut (Verzerrung), wird es insgesamt leiser.
+  Klingt nichts (keine Noten, alles stumm), ist die Wahl ausgegraut: „es klingt noch nichts“.
 - **PDF** der Vollversion: A4 hoch, Kopf (Titel, Name(n), Klasse, Datum) nur auf Seite 1,
   Zeilen untereinander mit Kurznamen, Schlüssel und Tonart in jeder Zeile, Taktnummer am
   Zeilenanfang, Zeilen auf volle Breite gezogen (eine kurze letzte Zeile nicht), Haltebögen über
@@ -850,7 +853,7 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
 
 1. **Transponieren des Stücks** (fertig 30.11.2026; Abschnitt 5, „Transponieren des Stücks“): nutzt die Rechnung
    der transponierenden Instrumente.
-2. **Audio-Export als MP3** (Abschnitt 2, Zeile „Audio-Export“): Stereo, 128 kbit/s, bei der
+2. **Audio-Export als MP3** (fertig 30.11.2026; Abschnitt 2, Zeile „Audio-Export“): Stereo, 128 kbit/s, bei der
    Abgabe wählbar, mit lamejs.
 3. **Liedtext** (Abschnitt 5, „Liedtext“): Datenmodell (`lyric`), Eingabe mit Tastatur,
    Darstellung, PDF.

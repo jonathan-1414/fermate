@@ -24,7 +24,7 @@ export const voll: ModuleConfig = {
   accidentals: [-1, 1],
   range: { low: 'A0', high: 'C8' }, // until each instrument has its own range (step 6)
   tempoFixed: null,
-  exportFormats: ['fermate', 'pdf'],
+  exportFormats: ['fermate', 'pdf', 'mp3'],
   showRests: true,
   overwrite: true,
   measureCheck: false,

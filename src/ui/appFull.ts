@@ -52,6 +52,8 @@ import { buildSchedule, playbackStart } from '../playback/schedule';
 import { loadScore, saveScore } from '../storage/autosave';
 import { baseFileName } from '../export/filename';
 import { buildHandIn } from '../export/handIn';
+import { encodeMp3 } from '../export/mp3';
+import { hasAudio, renderAudio } from '../playback/offline';
 import { canShareFile, shareOrDownload } from '../export/share';
 import { askForMeta, askHandIn, confirm, showInfo, showMessage, showScoreMenu } from './dialogs';
 import { readFermateFile, type ReadError } from '../export/fermateFile';
@@ -428,9 +430,18 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       player.stop();
       const date = new Date();
       const handedIn = score;
+      // Computed once while the dialog is open, even if other formats are chosen as well.
+      let mp3: Promise<Uint8Array> | null = null;
+      const audio = () => {
+        mp3 ??= renderAudio(handedIn).then(({ left, right, sampleRate }) => encodeMp3(left, right, sampleRate));
+        mp3.catch(() => (mp3 = null)); // failed (e.g. no network): try again next time
+        return mp3;
+      };
       void askHandIn({
+        formats: module.exportFormats,
+        unavailable: hasAudio(handedIn) ? {} : { mp3: 'es klingt noch nichts' },
         fileName: (formats) => `${baseFileName(handedIn.meta, date)}.${formats.length > 1 ? 'zip' : formats[0]}`,
-        prepare: (formats) => buildHandIn(handedIn, formats, date),
+        prepare: (formats) => buildHandIn(handedIn, formats, date, audio),
         canShare: canShareFile,
         deliver: shareOrDownload,
       });

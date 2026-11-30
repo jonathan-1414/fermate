@@ -1,17 +1,22 @@
 import { strToU8, zipSync } from 'fflate';
 import type { Score } from '../model/types';
 import { moduleById } from '../modules';
+import type { ExportFormat } from '../modules/types';
 import { renderScoreToCanvas } from '../render/renderScore';
 import { renderFullSystemsToCanvases } from '../render/renderFull';
 import { baseFileName } from './filename';
 
 /**
- * Builds the files for handing in: the Fermate file, the PDF, or both in one ZIP file.
+ * Builds the files for handing in: the Fermate file, the PDF, the MP3, or several in one ZIP file.
  * The file name follows [klasse]_[name(n)]_[jjjj-mm-tt].
  */
-export type Format = 'fermate' | 'pdf';
-
-export async function buildHandIn(score: Score, formats: Format[], date: Date): Promise<File> {
+export async function buildHandIn(
+  score: Score,
+  formats: ExportFormat[],
+  date: Date,
+  /** Makes the MP3 (only called if it is chosen). */
+  audio?: () => Promise<Uint8Array>,
+): Promise<File> {
   const base = baseFileName(score.meta, date);
   const parts: Array<{ name: string; type: string; bytes: Uint8Array }> = [];
   if (formats.includes('fermate')) {
@@ -19,6 +24,9 @@ export async function buildHandIn(score: Score, formats: Format[], date: Date): 
   }
   if (formats.includes('pdf')) {
     parts.push({ name: `${base}.pdf`, type: 'application/pdf', bytes: await pdfBytes(score, date) });
+  }
+  if (formats.includes('mp3') && audio) {
+    parts.push({ name: `${base}.mp3`, type: 'audio/mpeg', bytes: await audio() });
   }
   if (parts.length === 0) throw new Error('No format chosen');
   if (parts.length === 1) return new File([parts[0].bytes as BlobPart], parts[0].name, { type: parts[0].type });

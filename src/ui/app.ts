@@ -165,6 +165,7 @@ export function startApp(root: HTMLElement, module: ModuleConfig): void {
       const date = new Date(); // the day of handing in
       const handedIn = score;
       void askHandIn({
+        formats: module.exportFormats,
         fileName: (formats) =>
           `${baseFileName(handedIn.meta, date)}.${formats.length > 1 ? 'zip' : formats[0]}`,
         prepare: (formats) => buildHandIn(handedIn, formats, date),
