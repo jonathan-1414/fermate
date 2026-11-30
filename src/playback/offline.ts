@@ -9,7 +9,15 @@ import { buildSchedule, type Schedule, type ScheduledNote } from './schedule';
  * "Abspielen" would sound: tempo, swing, volumes, mute and solo of the mixer.
  */
 
-const SAMPLE_RATE = 44100;
+/**
+ * The rate the device plays with, so that the file sounds like "Abspielen" (the recorded
+ * notes are loaded at this rate; converting them once more costs high tones). MP3 only
+ * knows some rates; anything unusual becomes 48 kHz.
+ */
+export function fileSampleRate(deviceRate: number): number {
+  return deviceRate === 44100 || deviceRate === 48000 ? deviceRate : 48000;
+}
+
 /** Silence before the first note and time for the last one to fade out (seconds). */
 const LEAD_IN = 0.1;
 const FADE_OUT = 1.2;
@@ -55,12 +63,12 @@ export function sections(notes: ScheduledNote[], seconds: number): Array<{ start
 type Samples = Map<string, Record<string, AudioBuffer>>;
 
 /** Computes some notes; the result begins LEAD_IN before `start` and lasts until the last note has faded out. */
-async function renderNotes(score: Score, notes: ScheduledNote[], start: number, samples: Samples): Promise<Tone.ToneAudioBuffer> {
+async function renderNotes(score: Score, notes: ScheduledNote[], start: number, samples: Samples, sampleRate: number): Promise<Tone.ToneAudioBuffer> {
   const end = Math.max(...notes.map((n) => n.time - start + n.duration));
   // Like Tone.Offline, but without its waiting in between (needed only for the transport,
   // which is not used here): browsers slow such waiting down a lot in hidden tabs.
   const online = Tone.getContext();
-  const offline = new Tone.OfflineContext(2, LEAD_IN + end + FADE_OUT, SAMPLE_RATE);
+  const offline = new Tone.OfflineContext(2, LEAD_IN + end + FADE_OUT, sampleRate);
   let rendering: Promise<Tone.ToneAudioBuffer>;
   Tone.setContext(offline);
   try {
@@ -87,17 +95,18 @@ export async function renderAudio(score: Score): Promise<{ left: Float32Array; r
   // Loaded first: while the offline context is set, nothing may be waited for (the player
   // must not get hold of it in between).
   const samples: Samples = new Map(await Promise.all(instruments.map(async (id) => [id, await loadSamples(id)] as const)));
-  const length = Math.ceil((LEAD_IN + schedule.end + FADE_OUT) * SAMPLE_RATE);
+  const sampleRate = fileSampleRate(Tone.getContext().sampleRate);
+  const length = Math.ceil((LEAD_IN + schedule.end + FADE_OUT) * sampleRate);
   const left = new Float32Array(length);
   const right = new Float32Array(length);
   for (const section of sections(schedule.notes, SECTION_SECONDS)) {
-    const buffer = await renderNotes(score, section.notes, section.start, samples);
-    const offset = section.start * SAMPLE_RATE;
+    const buffer = await renderNotes(score, section.notes, section.start, samples, sampleRate);
+    const offset = section.start * sampleRate;
     [left, right].forEach((channel, c) => {
       const part = buffer.getChannelData(c);
       for (let i = 0; i < part.length && offset + i < length; i++) channel[offset + i] += part[i];
     });
     buffer.dispose();
   }
-  return { left, right, sampleRate: SAMPLE_RATE };
+  return { left, right, sampleRate };
 }

@@ -6,16 +6,16 @@ const tone = (seconds: number, volume = 0.5) =>
   Float32Array.from({ length: seconds * RATE }, (_, i) => volume * Math.sin((2 * Math.PI * 440 * i) / RATE));
 
 describe('MP3', () => {
-  it('stereo, 128 kbit/s, 44.1 kHz: about 16 kB per second', async () => {
+  it('stereo, 256 kbit/s, 44.1 kHz: about 32 kB per second', async () => {
     const bytes = await encodeMp3(tone(3), tone(3), RATE);
-    // Frame header: MPEG 1 layer III; 128 kbit/s (9) at 44.1 kHz (0); not mono (3).
+    // Frame header: MPEG 1 layer III; 256 kbit/s (13) at 44.1 kHz (0); not mono (3).
     expect(bytes[0]).toBe(0xff);
     expect(bytes[1] & 0xfe).toBe(0xfa);
-    expect(bytes[2] >> 4).toBe(9);
+    expect(bytes[2] >> 4).toBe(13);
     expect((bytes[2] >> 2) & 3).toBe(0);
     expect(bytes[3] >> 6).not.toBe(3);
-    expect(bytes.length).toBeGreaterThan(3 * 16000 * 0.97);
-    expect(bytes.length).toBeLessThan(3 * 16000 * 1.06);
+    expect(bytes.length).toBeGreaterThan(3 * 32000 * 0.97);
+    expect(bytes.length).toBeLessThan(3 * 32000 * 1.06);
   });
 
   it('too loud: the whole piece gets quieter; otherwise it stays as it is', () => {

@@ -1,8 +1,10 @@
 /**
- * Turns computed sound into an MP3 file (stereo, 128 kbit/s). The converter (lamejs) is
+ * Turns computed sound into an MP3 file (stereo, 256 kbit/s). The converter (lamejs) is
  * loaded only when audio is chosen in "Speichern und teilen".
  */
-const BITRATE = 128; // kbit/s
+// lamejs stores left and right separately, so each side gets only half of it: 128 was
+// audibly worse than playing (30.11.2026).
+const BITRATE = 256; // kbit/s
 /** Samples per channel in one MP3 frame. */
 const FRAME = 1152;
 /** After this many frames the page gets a moment to react (the converter blocks it). */

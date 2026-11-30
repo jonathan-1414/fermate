@@ -4,7 +4,7 @@ import { writeNoteAt } from '../model/overwrite';
 import { createConfiguredScore } from '../model/setup';
 import { voll } from '../modules/voll';
 import { ok, p } from '../test/helpers';
-import { audibleSchedule, hasAudio, sections } from './offline';
+import { audibleSchedule, fileSampleRate, hasAudio, sections } from './offline';
 
 function score() {
   let s = ok(createConfiguredScore(voll, { instruments: ['flute', 'violin'], timeSignature: '4/4', keySignature: 0, pickup: 0, tempo: 60 }));
@@ -37,6 +37,12 @@ describe('what is heard in the audio file', () => {
     s.parts.forEach((part) => (part.mute = true));
     expect(hasAudio(s)).toBe(false);
     expect(hasAudio(ok(createConfiguredScore(voll, { instruments: ['flute'], timeSignature: '4/4', keySignature: 0, pickup: 0, tempo: 90 })))).toBe(false);
+  });
+});
+
+describe('sample rate', () => {
+  it('follows the device, as far as MP3 allows', () => {
+    expect([44100, 48000, 96000, 16000].map(fileSampleRate)).toEqual([44100, 48000, 48000, 48000]);
   });
 });
 

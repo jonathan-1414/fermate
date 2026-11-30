@@ -36,7 +36,7 @@ Weitere Module entstehen danach durch Reduzieren oder leichtes Abändern der Vol
 | Klänge | Samples aus *tonejs-instruments* (nbrosowsky), nur eine Auswahl von Tönen pro Instrument in `public/samples/<instrument>/` (Liste in `src/playback/samples.ts`, Herkunft in `public/samples/LICENSE.txt`). Modul 1 lädt nur seine 11 Klavier-Töne. Lizenz CC BY 3.0 → Namensnennung auf der Info-Seite |
 | PDF | jsPDF; das Notenbild wird mit VexFlow auf ein Canvas gezeichnet und als Bild (~300 dpi) eingebettet. svg2pdf.js entfällt, weil es die Notenschrift Bravura (nur WOFF2) nicht einbetten kann |
 | ZIP | fflate |
-| Audio-Export (nur Vollversion, gebaut 30.11.2026) | MP3, Stereo, 128 kbit/s, 44,1 kHz (beschlossen 24.11.2026, statt WAV: rund ein Zehntel der Größe; Stereo hält Panorama/Hall offen, obwohl die Samples heute mono sind). Das Stück wird mit Tone.js ohne Abspielen berechnet (`Tone.OfflineContext`, in Abschnitten von 2 Sekunden, weil die Rechenzeit sonst mit der Länge überproportional wächst) und mit *lamejs* (`@breezystack/lamejs`, LGPL → Info-Seite) umgewandelt. Die Bibliothek wird erst geladen, wenn bei der Abgabe „Audio (MP3)“ gewählt ist |
+| Audio-Export (nur Vollversion, gebaut 30.11.2026) | MP3, Stereo, 256 kbit/s, Abtastrate des Geräts (44,1 oder 48 kHz; beschlossen 24.11.2026 statt WAV, weil viel kleiner; am 30.11.2026 von 128 auf 256 erhöht: lamejs speichert beide Seiten getrennt, 128 klang hörbar schlechter als das Abspielen; knapp 2 MB pro Minute; Stereo hält Panorama/Hall offen, obwohl die Samples heute mono sind). Das Stück wird mit Tone.js ohne Abspielen berechnet (`Tone.OfflineContext`, in Abschnitten von 2 Sekunden, weil die Rechenzeit sonst mit der Länge überproportional wächst) und mit *lamejs* (`@breezystack/lamejs`, LGPL → Info-Seite) umgewandelt. Die Bibliothek wird erst geladen, wenn bei der Abgabe „Audio (MP3)“ gewählt ist |
 | Teilen | Web Share API mit Dateien (`navigator.share({ files })`), Rückfall: Download |
 | Tests | Vitest |
 | Hosting | statisch über GitHub Pages, kein Server |
@@ -853,7 +853,7 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
 
 1. **Transponieren des Stücks** (fertig 30.11.2026; Abschnitt 5, „Transponieren des Stücks“): nutzt die Rechnung
    der transponierenden Instrumente.
-2. **Audio-Export als MP3** (fertig 30.11.2026; Abschnitt 2, Zeile „Audio-Export“): Stereo, 128 kbit/s, bei der
+2. **Audio-Export als MP3** (fertig 30.11.2026; Abschnitt 2, Zeile „Audio-Export“): Stereo, 256 kbit/s, bei der
    Abgabe wählbar, mit lamejs.
 3. **Liedtext** (Abschnitt 5, „Liedtext“): Datenmodell (`lyric`), Eingabe mit Tastatur,
    Darstellung, PDF.
