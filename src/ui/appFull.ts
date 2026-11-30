@@ -60,6 +60,7 @@ import { createFullToolbar } from './toolbarFull';
 import { showMixer, showTempo } from './mixer';
 import { askInstruments, askMeter, showSettings, type MeterChoice } from './setup';
 import { createConfiguredScore } from '../model/setup';
+import { transposePiece } from '../model/transposePiece';
 import { addPart, movePart, removePart } from '../model/instruments';
 import { deleteMeasures, insertMeasure, setKeySignature, setPickup, setTimeSignature } from '../model/measures';
 import { createOverview, createVerticalOverview } from './overview';
@@ -401,6 +402,13 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
         },
         setKey(key) {
           if (commit(setKeySignature(score, module, key))) render();
+        },
+        transposePiece(key, direction) {
+          const result = transposePiece(score, module, key, direction);
+          if (!result.ok) return result.error === 'out-of-range' ? OCTAVE_LIMIT[direction] : 'Das ist nicht möglich.';
+          commit(result);
+          render();
+          return null;
         },
         setTimeSignature(text) {
           if (commit(setTimeSignature(score, module, text))) {

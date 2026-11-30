@@ -1,4 +1,5 @@
 import { TRANSPOSITIONS } from '../model/transpose';
+import { shorterDirection, type Direction } from '../model/transposePiece';
 import { INSTRUMENTS, instrumentById, partNames } from '../model/instruments';
 import { fullMeasureLength, isCompound, pickupUnit } from '../model/meter';
 import { parseTimeSignature } from '../model/score';
@@ -236,6 +237,8 @@ export interface SettingsActions {
   /** Show a transposing instrument transposed (written) or sounding. */
   setTransposed(index: number, on: boolean): void;
   setKey(key: number): void;
+  /** The whole piece into another key. Returns why it was not possible, or null. */
+  transposePiece(key: number, direction: Direction): string | null;
   setTimeSignature(text: string): void;
   setPickup(ticks: number): void;
 }
@@ -330,6 +333,13 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
       draw();
     });
 
+    const transpose = textButton('Transponieren …', 'tool small');
+    transpose.addEventListener('click', async () => {
+      await askTransposePiece(module, score.keySignature, actions);
+      draw();
+    });
+    key.field.append(transpose);
+
     const text = `${score.timeSignature.beats}/${score.timeSignature.beatValue}`;
     const hasNotes = score.parts.some((p) => p.staves.some((s) => s.measures.some((m) => m.some((e) => e.kind === 'note'))));
     const meter = select('Taktart', module.timeSignatures.map((t) => ({ value: t, label: t })), text);
@@ -367,6 +377,80 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
   const close = showDialog(dialog, finish);
   done.addEventListener('click', finish);
   dialog.focus();
+}
+
+/**
+ * "Transponieren …": the target key and the direction. The app suggests the shorter way
+ * whenever another key is chosen; two buttons change it. Closes once the piece is
+ * transposed; if that is not possible, the reason is shown and another choice can be made.
+ */
+function askTransposePiece(module: ModuleConfig, current: number, actions: Pick<SettingsActions, 'transposePiece'>): Promise<void> {
+  return new Promise((resolve) => {
+    let target: number | null = null;
+    let direction: Direction = 1;
+    const dialog = el('dialog', { className: 'dialog' });
+    const key = select(
+      'Neue Tonart',
+      [
+        { value: '', label: 'Bitte wählen' },
+        ...module.keySignatures.filter((k) => k !== current).map((k) => ({ value: String(k), label: KEY_NAMES[k] ?? String(k) })),
+      ],
+      '',
+    );
+    const up = textButton('nach oben');
+    const down = textButton('nach unten');
+    const error = el('p', { className: 'dialog-error' });
+    error.setAttribute('role', 'alert');
+    const cancel = textButton('Abbrechen');
+    const go = textButton('Transponieren', 'tool primary');
+    const name = KEY_NAMES[current] ?? String(current);
+    dialog.append(
+      el('h2', { textContent: 'Transponieren' }),
+      el('p', { className: 'dialog-text', textContent: `Das ganze Stück wird versetzt, mit allen Instrumenten. Tonart bisher: ${name}.` }),
+      key.field,
+      el('div', { className: 'field' }, el('span', { textContent: 'Richtung' }), el('div', { className: 'segmented' }, up, down)),
+      error,
+      el('div', { className: 'dialog-actions' }, cancel, go),
+    );
+
+    function draw(): void {
+      error.textContent = '';
+      for (const [b, d] of [[up, 1], [down, -1]] as const) {
+        b.disabled = target === null;
+        b.setAttribute('aria-pressed', String(target !== null && direction === d));
+      }
+      go.disabled = target === null;
+    }
+    draw();
+
+    key.input.addEventListener('change', () => {
+      target = key.input.value === '' ? null : Number(key.input.value);
+      if (target !== null) direction = shorterDirection(current, target);
+      draw();
+    });
+    up.addEventListener('click', () => {
+      direction = 1;
+      draw();
+    });
+    down.addEventListener('click', () => {
+      direction = -1;
+      draw();
+    });
+
+    const finish = () => {
+      close();
+      resolve();
+    };
+    const close = showDialog(dialog, finish);
+    cancel.addEventListener('click', finish);
+    go.addEventListener('click', () => {
+      if (target === null) return;
+      const reason = actions.transposePiece(target, direction);
+      if (reason === null) finish();
+      else error.textContent = reason;
+    });
+    dialog.focus();
+  });
 }
 
 /**

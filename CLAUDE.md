@@ -478,7 +478,7 @@ und „Speichern und teilen“ (Name „Einstellungen“ als Tooltip und für Sc
 die Angaben (Name(n), Klasse, Titel, direkt änderbar wie in Modul 1, geändert 22.11.2026), Instrumente
 hinzufügen, entfernen und umsortieren, Tonart (die Töne bleiben
 gleich, aus fis in G-Dur wird in C-Dur fis mit Kreuz; darunter der Button „Transponieren …“,
-siehe „Transponieren des Stücks“, nach der Beta),
+siehe „Transponieren des Stücks“),
 Auftakt. Die **Taktart** lässt sich nur ändern, solange die Partitur leer ist, sonst steht dort
 ein kurzer Hinweis. Das Tempo steht nicht im Menü, sondern als Regler bei der Wiedergabe.
 Rückgängig gilt auch für Änderungen im Einstellungsmenü, nicht aber für die Angaben.
@@ -657,14 +657,15 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
   was klingt (gerade fertig geschrieben), beginnt sie am Anfang. Mit einer Markierung spielt sie
   nur den markierten Ausschnitt (nur die markierten Zeilen).
 
-**Transponieren des Stücks (beschlossen 24.11.2026, gebaut nach der Beta):** Anwendungsfall:
+**Transponieren des Stücks (beschlossen 24.11.2026, gebaut 30.11.2026):** Anwendungsfall:
 eine Melodie, die in einer Tonart eingegeben wurde, in einer anderen haben. Gewählt statt eines
 MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeiten gibt).
-- Im Einstellungsmenü unter der Tonart ein Button „Transponieren …“. Er öffnet eine kleine
-  Auswahl: Zieltonart (wie im Startassistenten, „D-Dur / h-Moll“) und Richtung. Die bisherige
+- Im Einstellungsmenü unter der Tonart ein Button „Transponieren …“. Er öffnet ein kleines
+  Fenster (Tonart bisher, „Neue Tonart“ ohne Voreinstellung, Richtung; geht es nicht, steht der
+  Hinweis dort und man kann anders wählen): Zieltonart (wie im Startassistenten, „D-Dur / h-Moll“) und Richtung. Die bisherige
   Tonart-Auswahl bleibt: dort bleiben die Töne stehen.
 - **Richtung:** Die App schlägt den kürzeren Weg vor (C-Dur → D-Dur nach oben, C-Dur → B-Dur
-  nach unten), zwei Buttons „nach oben“ und „nach unten“ ändern ihn.
+  nach unten; gleich weit: nach oben), zwei Buttons „nach oben“ und „nach unten“ ändern ihn.
 - **Immer das ganze Stück:** alle Instrumente, alle Takte, die Tonart wechselt mit. Für
   Ausschnitte gibt es „Ton höher/tiefer“ und „Oktave“.
 - Rechnung wie bei den transponierenden Instrumenten (`src/model/transpose.ts`): Ton auf die
@@ -847,7 +848,7 @@ Nach Schritt 10 beginnt der Beta-Test.
 Gleiche Arbeitsweise wie in den Abschnitten 7 und 8. Reihenfolge festgelegt am 24.11.2026,
 Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta“ aus Abschnitt 5 warten vorerst.
 
-1. **Transponieren des Stücks** (Abschnitt 5, „Transponieren des Stücks“): nutzt die Rechnung
+1. **Transponieren des Stücks** (fertig 30.11.2026; Abschnitt 5, „Transponieren des Stücks“): nutzt die Rechnung
    der transponierenden Instrumente.
 2. **Audio-Export als MP3** (Abschnitt 2, Zeile „Audio-Export“): Stereo, 128 kbit/s, bei der
    Abgabe wählbar, mit lamejs.

@@ -64,7 +64,7 @@ function written(t: Transposition, keySignature: number): { key: number; steps: 
  * or flat; otherwise on the neighbouring line (no double sharps or flats: they do not
  * exist in the model, e.g. e double flat becomes d).
  */
-function spell(midi: number, index: number): Pitch {
+export function spell(midi: number, index: number): Pitch {
   for (const i of [index, index + 1, index - 1]) {
     const natural = pitchFromDiatonic(i);
     const alter = midi - pitchToMidi(natural);
