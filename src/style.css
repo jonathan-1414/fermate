@@ -263,7 +263,7 @@ body {
   order: -1;
   position: relative;
   flex: none;
-  width: 44px; /* widened 22.11.2026 (was 28px) */
+  width: 36px; /* as wide as the bar below is high (30.11.2026) */
   margin: 26px 0 8px;
   border-radius: 6px;
   background: var(--bg);
@@ -724,7 +724,7 @@ body {
   flex-direction: column;
 }
 .overview-v .overview-box {
-  font-size: 11px;
+  font-size: 10px; /* "Klar. 10" still fits into the 36px */
   white-space: nowrap;
 }
 .overview-box.muted {

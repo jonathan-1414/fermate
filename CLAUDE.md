@@ -350,7 +350,7 @@ const modul1: ModuleConfig = {
 **Ansicht**
 - Groß und für Touch optimiert (Tippflächen mindestens 44 × 44 pt), Pinch-Zoom. Ausnahme in der
   Vollversion: die beiden Übersichtsleisten sind lange Streifen und dürfen schmaler sein
-  (waagrecht 36 px hoch, senkrecht 44 px breit, seit 22.11.2026), „+ Takt“ daneben ist so
+  (waagrecht 36 px hoch, senkrecht 36 px breit, seit 30.11.2026), „+ Takt“ daneben ist so
   hoch wie die waagrechte Leiste (festgelegt 21.11.2026).
 - Querformat auf dem iPad ist der Hauptfall, Hochformat muss benutzbar sein.
 
@@ -421,7 +421,8 @@ Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
   ändert man im Einstellungsmenü.
 - Passen nicht alle Notenzeilen in die Höhe, bleiben die Noten groß, und eine zweite
   **senkrechte Leiste ganz links** springt zu den übrigen Zeilen (geändert 21.11.2026). Seit
-  22.11.2026 (erste Testrunde) 44 px breit und wie die waagrechte Leiste mit Inhalt: ein
+  22.11.2026 (erste Testrunde) 44 px, seit 30.11.2026 36 px breit (so breit, wie die waagrechte
+  hoch ist) und wie die waagrechte Leiste mit Inhalt: ein
   Abschnitt pro Instrument (so hoch wie seine Zeilen) mit kleinem Kurznamen, hell-orange
   hinterlegt, wenn es Noten hat, grauer Name, wenn es gerade nicht klingt; dazu der Rahmen für
   den sichtbaren Teil. Der Rand links und die Taktnummern bleiben dabei stehen.
