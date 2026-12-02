@@ -421,7 +421,8 @@ Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
 - **Keine Kopfzeile** über den Noten (wie in Modul 1, geändert 22.11.2026); die Angaben
   ändert man im Einstellungsmenü.
 - Passen nicht alle Notenzeilen in die Höhe, bleiben die Noten groß, und eine zweite
-  **senkrechte Leiste ganz links** springt zu den übrigen Zeilen (geändert 21.11.2026). Seit
+  **senkrechte Leiste ganz rechts** springt zu den übrigen Zeilen (vom 21.11. bis 2.12.2026
+  ganz links, dann auf Wunsch wieder rechts). Seit
   22.11.2026 (erste Testrunde) 44 px, seit 30.11.2026 36 px breit (so breit, wie die waagrechte
   hoch ist) und wie die waagrechte Leiste mit Inhalt: ein
   Abschnitt pro Instrument (so hoch wie seine Zeilen) mit kleinem Kurznamen, hell-orange

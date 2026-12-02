@@ -251,16 +251,15 @@ body {
   display: flex;
   align-items: stretch;
   gap: 6px;
-  padding-left: 8px;
+  padding-right: 8px;
 }
 .score-frame #score {
   flex: 1;
   min-width: 0;
 }
-/* Vertical bar on the far left (only when not all staves fit): one box per instrument
-   with its short name, a frame for the visible part of the staves. */
+/* Vertical bar on the far right (only when not all staves fit; right again since 2.12.2026):
+   one box per instrument with its short name, a frame for the visible part of the staves. */
 .overview-v {
-  order: -1;
   position: relative;
   flex: none;
   width: 36px; /* as wide as the bar below is high (30.11.2026) */

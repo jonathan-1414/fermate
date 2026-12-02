@@ -130,7 +130,7 @@ export interface VerticalOverview {
 }
 
 /**
- * The vertical bar on the far left of the music: when not all staves fit into the height,
+ * The vertical bar on the far right of the music: when not all staves fit into the height,
  * it shows every instrument as a box with its short name (soft orange when it has notes,
  * like the measures below), and a frame for the visible part; tapping or dragging moves
  * the view up and down.
