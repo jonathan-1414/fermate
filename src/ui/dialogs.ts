@@ -285,7 +285,7 @@ export function askHandIn(options: {
         return;
       }
       nameLine.textContent = `Datei: ${options.fileName(formats)}`;
-      send.textContent = 'Wird vorbereitet …';
+      send.textContent = 'Teilen'; // greyed out until the file is ready (the MP3 shows a bar)
       send.disabled = true;
       try {
         const prepared = await options.prepare(formats, (fraction) => {
