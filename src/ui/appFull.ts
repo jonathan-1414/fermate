@@ -56,7 +56,7 @@ import { buildHandIn } from '../export/handIn';
 import { encodeMp3 } from '../export/mp3';
 import { audioProgress, hasAudio, renderAudio } from '../playback/offline';
 import { canShareFile, shareOrDownload } from '../export/share';
-import { askForMeta, askHandIn, confirm, showInfo, showMessage, showScoreMenu } from './dialogs';
+import { askForMeta, askHandIn, confirm, el, showInfo, showMessage, showScoreMenu } from './dialogs';
 import { readFermateFile, type ReadError } from '../export/fermateFile';
 import { createLyricField } from './lyricField';
 import { createTimedReveal } from './timedReveal';
@@ -295,7 +295,13 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
   });
 
   // The word mark first, at the top left; the toolbar adds its buttons after it.
-  root.querySelector('header.toolbar')!.prepend(createWordmark());
+  // A tap on it opens the short guide (2.12.2026; the link in the settings stays).
+  const wordmark = createWordmark();
+  wordmark.setAttribute('aria-hidden', 'true');
+  const wordmarkButton = el('button', { type: 'button', className: 'wordmark-button', title: 'Kurzanleitung' }, wordmark);
+  wordmarkButton.setAttribute('aria-label', 'Kurzanleitung');
+  wordmarkButton.addEventListener('click', () => void showWelcome('Schließen'));
+  root.querySelector('header.toolbar')!.prepend(wordmarkButton);
   const toolbar = createFullToolbar(root.querySelector('header.toolbar')!, root.querySelector('.toolbar-bottom')!, {
     zoomIn() {
       zoomStep(ZOOM_STEP);

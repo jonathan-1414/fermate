@@ -98,6 +98,8 @@ Teil des Bildschirms ein, alles andere tritt zurück.
 - **Wortmarke** (23.11.2026, Entwurf aus Jonathans Logo-Projekt): ganz links in der oberen
   Leiste, in Modul 1 und der Vollversion, „ferm“, statt des „a“ ein Fermaten-Zeichen in
   `--accent`, „te“; Nunito 800 in `--text`, aus der eigenen Schriftdatei.
+  In der Vollversion öffnet ein Tipp auf die Wortmarke die Kurzanleitung (2.12.2026; sieht aus
+  wie vorher, Name „Kurzanleitung“ als Tooltip und für Screenreader). In Modul 1 tut sie nichts.
 - Kein dunkler Modus in Modul 1.
 
 ## 3. Architektur
@@ -454,7 +456,7 @@ Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
 **Begrüßungsseite (beschlossen 23.11.2026, für das Vorstellen im Kollegium):** nur in der
 Vollversion, bei jedem Aufruf der Seite (geändert 23.11.2026, wichtig während der
 Testphase), bei einer neuen Partitur vor dem Startassistenten; außerdem über den Link
-„Kurzanleitung“ unten im Einstellungsmenü. Sie beginnt immer oben: Nur der Text scrollt,
+„Kurzanleitung“ unten im Einstellungsmenü und über einen Tipp auf die Wortmarke (2.12.2026). Sie beginnt immer oben: Nur der Text scrollt,
 der Button „Los geht’s“ steht fest darunter (Safari scrollte sonst bis zum Button). Inhalt: große Wortmarke, Unterzeile „Notensatz für den Musikunterricht,
 schlicht, fürs iPad gemacht“, hell-orange hinterlegt „Testversion: Fermate wird gerade erprobt.
 Manches ändert sich noch, Rückmeldungen sind willkommen.“, vier
