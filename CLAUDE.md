@@ -93,7 +93,7 @@ Teil des Bildschirms ein, alles andere tritt zurück.
   „Ton höher“ und „Ton tiefer“ zeigen einen Notenkopf zwischen
   Notenlinien mit Pfeil nach oben bzw. unten. Der Haltebogen zeigt nur einen großen Bogen (seit 23.11.2026, rechts
   neben „Triole“). Punkt, Triole, Akkord und Löschen behalten ihre
-  Beschriftung, ebenso Tempo, Swing, Notennamen und Text. Modul 1 bleibt
+  Beschriftung, ebenso Tempo, Swing, Notennamen und Liedtext. Modul 1 bleibt
   beschriftet.
 - **Wortmarke** (23.11.2026, Entwurf aus Jonathans Logo-Projekt): ganz links in der oberen
   Leiste, in Modul 1 und der Vollversion, „ferm“, statt des „a“ ein Fermaten-Zeichen in
@@ -522,7 +522,7 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
 
 **Leisten (beschlossen 21.11.2026):**
 - **Oben** (alles, was das ganze Stück betrifft): ganz links die Wortmarke | Abspielen, Tempo,
-  Swing, Mischpult | Kleiner, Größer | Rückgängig, Wiederholen, Notennamen, Text (Liedtext, nach der Beta) | ganz rechts Neu (+), Speichern und teilen, Einstellungen (nur
+  Swing, Mischpult | Kleiner, Größer | Rückgängig, Wiederholen, Notennamen, Liedtext (Button hieß bis 2.12.2026 „Text“) | ganz rechts Neu (+), Speichern und teilen, Einstellungen (nur
   Symbole). „+“ öffnet eine Auswahl: Neue Partitur, Datei öffnen (geändert 22.11.2026).
 - **Unten** (Schreiben, nah an der Hand): Ganze, Halbe, Viertel, Achtel, Sechzehntel, Punkt,
   Triole, Haltebogen | Kreuz, Be, Auflösung | Ton höher, Ton tiefer, Oktave höher, Oktave
@@ -738,13 +738,13 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
 - **Lautstärke pro Instrument** (Kernfunktion, das Klavier hat einen Regler), Stumm/Solo.
 - **Liedtext** (beschlossen 21.11.2026): eine Strophe, bei jedem Instrument möglich, eine Silbe
   pro Note (bei Akkorden für den ganzen Akkord). Eingabe wie in Sibelius: Note auswählen,
-  Button „Text“, Eingabefeld unter der Note; Leerzeichen springt zur nächsten Note, Bindestrich
+  Button „Liedtext“, Eingabefeld unter der Note; Leerzeichen springt zur nächsten Note, Bindestrich
   ebenso und zeichnet einen Trennstrich. Pausen und die zweite Note eines Haltebogens werden
   übersprungen. Keine Haltelinie bei Silben über mehrere Noten. Tonhöhe oder Wert ändern behält
   die Silbe, Löschen oder Überschreiben entfernt sie. Notennamen stehen zwischen Notenzeile
   und Liedtext.
   Ergänzt am 24.11.2026 (nach der Beta):
-  - Button „Text“ (beschriftet) in der **oberen Leiste** neben „Notennamen“.
+  - Button „Liedtext“ (beschriftet) in der **oberen Leiste** neben „Notennamen“.
   - **iPad-Tastatur:** Die Return-Taste oder ein Tipp aufs Notenblatt beendet die Eingabe, kein
     eigener „Fertig“-Button. Die Ansicht wandert so, dass die Note über der Tastatur sichtbar
     bleibt.
@@ -754,7 +754,7 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
   - Im PDF steht der Liedtext unter den Noten; Zeilen mit Text bekommen dafür Platz.
 
   Gebaut 30.11.2026 (nur Vollversion), dabei festgelegt:
-  - „Text“ ist nur auf einer Note aktiv (auf Pausen ausgegraut) und beim Schreiben gedrückt, ein
+  - „Liedtext“ ist nur auf einer Note aktiv (auf Pausen ausgegraut) und beim Schreiben gedrückt, ein
     zweiter Tipp beendet. Auf der zweiten Note eines Haltebogens beginnt die Eingabe an der ersten.
   - Ein Eingabefeld unter der Note wandert mit; die Wiedergabe hält an. Leerzeichen im leeren Feld
     überspringt die Note. Eine schon vorhandene Silbe steht markiert im Feld; Leerzeichen ohne

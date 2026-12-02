@@ -551,7 +551,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     },
   });
 
-  // "Text": typing lyrics below the notes (CLAUDE.md, "Liedtext"). The field lies above the
+  // "Liedtext": typing lyrics below the notes (CLAUDE.md, "Liedtext"). The field lies above the
   // drawing, because the drawing is made anew after every change.
   const lyricField = createLyricField(root.querySelector<HTMLElement>('.sheet')!, {
     onInput(text) {
@@ -588,7 +588,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     duration = selectedNote()?.duration ?? duration;
   }
 
-  /** Directly from the tap on "Text": only then the iPad opens its keyboard. */
+  /** Directly from the tap on "Liedtext": only then the iPad opens its keyboard. */
   function startTyping(): void {
     const at = lyricPosition(score, cursor); // a tied note: where its tie begins
     if (!at || !module.lyrics) return;
@@ -628,7 +628,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
   }
 
   // Tapping anything else ends typing; on the music that is all the tap does (it must not
-  // change a note by mistake). "Text" itself switches it off again.
+  // change a note by mistake). "Liedtext" itself switches it off again.
   document.addEventListener(
     'pointerdown',
     (event) => {

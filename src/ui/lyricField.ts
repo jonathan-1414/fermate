@@ -1,5 +1,5 @@
 /**
- * The field for typing text below a note ("Text"). One single field that moves from note
+ * The field for typing text below a note ("Liedtext"). One single field that moves from note
  * to note: on the iPad the keyboard only stays open while the same field keeps the focus,
  * and it only opens directly from a tap (so open() must be called from the button).
  */
