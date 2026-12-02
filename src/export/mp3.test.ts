@@ -18,6 +18,14 @@ describe('MP3', () => {
     expect(bytes.length).toBeLessThan(3 * 32000 * 1.06);
   });
 
+  it('reports how far the conversion has got, up to done', async () => {
+    const reported: number[] = [];
+    await encodeMp3(tone(6), tone(6), RATE, (f) => reported.push(f));
+    expect(reported.length).toBeGreaterThan(1);
+    expect(reported).toEqual([...reported].sort((a, b) => a - b));
+    expect(reported.at(-1)).toBe(1);
+  });
+
   it('too loud: the whole piece gets quieter; otherwise it stays as it is', () => {
     expect(limitingGain(Float32Array.of(0.2, -0.5), Float32Array.of(0.1))).toBe(1);
     expect(limitingGain(Float32Array.of(0.2), Float32Array.of(-1.96))).toBeCloseTo(0.5);

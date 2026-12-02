@@ -585,6 +585,29 @@ body {
   color: var(--text);
   overflow-wrap: anywhere;
 }
+/* How far the MP3 has got ("Speichern und teilen"). */
+.progress-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.progress-bar {
+  height: 12px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+.progress-text {
+  color: var(--text);
+  font-size: 0.875rem;
+}
 
 .link-button {
   min-height: 44px;

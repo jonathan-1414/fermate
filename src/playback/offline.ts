@@ -88,18 +88,47 @@ async function renderNotes(score: Score, notes: ScheduledNote[], start: number, 
   return rendering;
 }
 
-export async function renderAudio(score: Score): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
+/** Reports how far a task has got: 0 = just started, 1 = done. */
+export type Progress = (fraction: number) => void;
+
+/**
+ * How far making the MP3 has got, as one number from 0 to 1, so that the bar moves evenly.
+ * Converting takes the most time (measured 2.12.2026: about five times as long as
+ * computing); loading the recorded notes is short.
+ */
+export function audioProgress(stage: 'load' | 'render' | 'encode', fraction: number): number {
+  const [from, to] = { load: [0, 0.05], render: [0.05, 0.2], encode: [0.2, 1] }[stage];
+  return from + (to - from) * Math.max(0, Math.min(1, fraction));
+}
+
+/** Reports its progress already as part of the whole MP3 (see audioProgress). */
+export async function renderAudio(
+  score: Score,
+  progress: Progress = () => {},
+): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
   const schedule = audibleSchedule(score);
   if (schedule.notes.length === 0) throw new Error('Nothing to hear');
   const instruments = [...new Set(schedule.notes.map((n) => score.parts[n.part].instrument))];
   // Loaded first: while the offline context is set, nothing may be waited for (the player
   // must not get hold of it in between).
-  const samples: Samples = new Map(await Promise.all(instruments.map(async (id) => [id, await loadSamples(id)] as const)));
+  let loaded = 0;
+  progress(audioProgress('load', 0));
+  const samples: Samples = new Map(
+    await Promise.all(
+      instruments.map(async (id) => {
+        const result = [id, await loadSamples(id)] as const;
+        progress(audioProgress('load', ++loaded / instruments.length));
+        return result;
+      }),
+    ),
+  );
   const sampleRate = fileSampleRate(Tone.getContext().sampleRate);
   const length = Math.ceil((LEAD_IN + schedule.end + FADE_OUT) * sampleRate);
   const left = new Float32Array(length);
   const right = new Float32Array(length);
-  for (const section of sections(schedule.notes, SECTION_SECONDS)) {
+  const all = sections(schedule.notes, SECTION_SECONDS);
+  for (const [done, section] of all.entries()) {
+    progress(audioProgress('render', done / all.length));
     const buffer = await renderNotes(score, section.notes, section.start, samples, sampleRate);
     const offset = section.start * sampleRate;
     [left, right].forEach((channel, c) => {
@@ -108,5 +137,6 @@ export async function renderAudio(score: Score): Promise<{ left: Float32Array; r
     });
     buffer.dispose();
   }
+  progress(audioProgress('render', 1));
   return { left, right, sampleRate };
 }

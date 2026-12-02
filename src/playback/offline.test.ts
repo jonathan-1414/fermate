@@ -4,7 +4,7 @@ import { writeNoteAt } from '../model/overwrite';
 import { createConfiguredScore } from '../model/setup';
 import { voll } from '../modules/voll';
 import { ok, p } from '../test/helpers';
-import { audibleSchedule, fileSampleRate, hasAudio, sections } from './offline';
+import { audibleSchedule, audioProgress, fileSampleRate, hasAudio, sections } from './offline';
 
 function score() {
   let s = ok(createConfiguredScore(voll, { instruments: ['flute', 'violin'], timeSignature: '4/4', keySignature: 0, pickup: 0, tempo: 60 }));
@@ -55,5 +55,15 @@ describe('computing in sections', () => {
       { start: 2, notes: [notes[2]] },
       { start: 8, notes: [notes[3]] },
     ]);
+  });
+});
+
+describe('progress of the MP3', () => {
+  it('one number for loading, computing and converting, always going forward', () => {
+    expect(audioProgress('load', 0)).toBe(0);
+    const steps = [audioProgress('load', 1), audioProgress('render', 0.5), audioProgress('render', 1), audioProgress('encode', 0.5)];
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+    expect(audioProgress('encode', 1)).toBe(1);
+    expect(audioProgress('render', 2)).toBe(audioProgress('render', 1));
   });
 });

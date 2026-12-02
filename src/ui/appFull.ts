@@ -54,7 +54,7 @@ import { loadScore, saveScore } from '../storage/autosave';
 import { baseFileName } from '../export/filename';
 import { buildHandIn } from '../export/handIn';
 import { encodeMp3 } from '../export/mp3';
-import { hasAudio, renderAudio } from '../playback/offline';
+import { audioProgress, hasAudio, renderAudio } from '../playback/offline';
 import { canShareFile, shareOrDownload } from '../export/share';
 import { askForMeta, askHandIn, confirm, showInfo, showMessage, showScoreMenu } from './dialogs';
 import { readFermateFile, type ReadError } from '../export/fermateFile';
@@ -438,16 +438,28 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       const handedIn = score;
       // Computed once while the dialog is open, even if other formats are chosen as well.
       let mp3: Promise<Uint8Array> | null = null;
-      const audio = () => {
-        mp3 ??= renderAudio(handedIn).then(({ left, right, sampleRate }) => encodeMp3(left, right, sampleRate));
-        mp3.catch(() => (mp3 = null)); // failed (e.g. no network): try again next time
+      // Who is told how far the MP3 has got: the latest request of the dialog (the choice
+      // can change while it is being made).
+      let tell: (fraction: number) => void = () => {};
+      let lastProgress = 0;
+      const report = (fraction: number) => tell((lastProgress = fraction));
+      const audio = (progress: (fraction: number) => void) => {
+        tell = progress;
+        if (!mp3) {
+          mp3 = renderAudio(handedIn, report).then(({ left, right, sampleRate }) =>
+            encodeMp3(left, right, sampleRate, (f) => report(audioProgress('encode', f))),
+          );
+          mp3.catch(() => (mp3 = null)); // failed (e.g. no network): try again next time
+        } else {
+          progress(lastProgress);
+        }
         return mp3;
       };
       void askHandIn({
         formats: module.exportFormats,
         unavailable: hasAudio(handedIn) ? {} : { mp3: 'es klingt noch nichts' },
         fileName: (formats) => `${baseFileName(handedIn.meta, date)}.${formats.length > 1 ? 'zip' : formats[0]}`,
-        prepare: (formats) => buildHandIn(handedIn, formats, date, audio),
+        prepare: (formats, progress) => buildHandIn(handedIn, formats, date, audio, progress),
         canShare: canShareFile,
         deliver: shareOrDownload,
       });

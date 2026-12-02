@@ -14,8 +14,9 @@ export async function buildHandIn(
   score: Score,
   formats: ExportFormat[],
   date: Date,
-  /** Makes the MP3 (only called if it is chosen). */
-  audio?: () => Promise<Uint8Array>,
+  /** Makes the MP3 (only called if it is chosen); reports how far it has got (0 to 1). */
+  audio?: (progress: (fraction: number) => void) => Promise<Uint8Array>,
+  progress: (fraction: number) => void = () => {},
 ): Promise<File> {
   const base = baseFileName(score.meta, date);
   const parts: Array<{ name: string; type: string; bytes: Uint8Array }> = [];
@@ -26,7 +27,7 @@ export async function buildHandIn(
     parts.push({ name: `${base}.pdf`, type: 'application/pdf', bytes: await pdfBytes(score, date) });
   }
   if (formats.includes('mp3') && audio) {
-    parts.push({ name: `${base}.mp3`, type: 'audio/mpeg', bytes: await audio() });
+    parts.push({ name: `${base}.mp3`, type: 'audio/mpeg', bytes: await audio(progress) });
   }
   if (parts.length === 0) throw new Error('No format chosen');
   if (parts.length === 1) return new File([parts[0].bytes as BlobPart], parts[0].name, { type: parts[0].type });

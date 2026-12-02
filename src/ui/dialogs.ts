@@ -232,7 +232,8 @@ export function askHandIn(options: {
   /** Formats that are not possible right now, with the reason. */
   unavailable?: Partial<Record<ExportFormat, string>>;
   fileName(formats: ExportFormat[]): string;
-  prepare(formats: ExportFormat[]): Promise<File>;
+  /** Makes the file; slow work (the MP3) reports how far it has got (0 to 1). */
+  prepare(formats: ExportFormat[], progress: (fraction: number) => void): Promise<File>;
   canShare(file: File): boolean;
   deliver(file: File): Promise<void>;
 }): Promise<void> {
@@ -246,6 +247,15 @@ export function askHandIn(options: {
       return { format, input, row };
     });
     const nameLine = el('p', { className: 'dialog-text file-name' });
+    // Only while something slow is being made (the MP3), so that one sees it is going on.
+    const fill = el('div', { className: 'progress-fill' });
+    const bar = el('div', { className: 'progress-bar' }, fill);
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', 'Audio wird erstellt');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    const progressText = el('span', { className: 'progress-text' });
+    const progressRow = el('div', { className: 'progress-row', hidden: true }, bar, progressText);
     const hint = el('p', { className: 'dialog-error' });
     hint.setAttribute('role', 'alert');
     const cancel = textButton('Abbrechen');
@@ -255,6 +265,7 @@ export function askHandIn(options: {
       el('h2', { textContent: 'Speichern und teilen' }),
       el('fieldset', { className: 'field' }, el('legend', { textContent: 'Welche Dateien?' }), ...boxes.map((b) => b.row)),
       nameLine,
+      progressRow,
       hint,
       el('div', { className: 'dialog-actions' }, cancel, send),
     );
@@ -266,6 +277,7 @@ export function askHandIn(options: {
       file = null;
       const mine = ++request;
       hint.textContent = '';
+      progressRow.hidden = true;
       if (formats.length === 0) {
         nameLine.textContent = 'Wähle mindestens ein Format.';
         send.textContent = 'Teilen';
@@ -276,13 +288,22 @@ export function askHandIn(options: {
       send.textContent = 'Wird vorbereitet …';
       send.disabled = true;
       try {
-        const prepared = await options.prepare(formats);
+        const prepared = await options.prepare(formats, (fraction) => {
+          if (mine !== request) return;
+          const percent = Math.round(fraction * 100);
+          progressRow.hidden = false;
+          fill.style.width = `${percent}%`;
+          bar.setAttribute('aria-valuenow', String(percent));
+          progressText.textContent = `Audio wird erstellt: ${percent} %`;
+        });
         if (mine !== request) return; // the choice changed in the meantime
+        progressRow.hidden = true;
         file = prepared;
         send.textContent = options.canShare(prepared) ? 'Teilen' : 'Herunterladen';
         send.disabled = false;
       } catch {
         if (mine !== request) return;
+        progressRow.hidden = true;
         hint.textContent = 'Die Datei konnte nicht erstellt werden. Bitte noch einmal versuchen.';
         send.textContent = 'Teilen';
       }

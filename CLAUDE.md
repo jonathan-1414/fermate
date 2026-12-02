@@ -505,6 +505,8 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
   wie sonst. Immer das ganze Stück, es klingt wie „Abspielen“ mit Tempo, Swing und Mischpult
   (Lautstärke, Stumm, Solo). Wäre das Stück zu laut (Verzerrung), wird es insgesamt leiser.
   Klingt nichts (keine Noten, alles stumm), ist die Wahl ausgegraut: „es klingt noch nichts“.
+  Während die Datei entsteht, zeigt ein Balken unter dem Dateinamen, wie weit sie ist
+  („Audio wird erstellt: 40 %“, seit 2.12.2026).
 - **PDF** der Vollversion: A4 hoch, Kopf (Titel, Name(n), Klasse, Datum) nur auf Seite 1,
   Zeilen untereinander mit Kurznamen, Schlüssel und Tonart in jeder Zeile, Taktnummer am
   Zeilenanfang, Zeilen auf volle Breite gezogen (eine kurze letzte Zeile nicht), Haltebögen über

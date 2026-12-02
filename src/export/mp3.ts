@@ -40,7 +40,13 @@ export function toInt16(channel: Float32Array, from: number, to: number, gain = 
   return result;
 }
 
-export async function encodeMp3(left: Float32Array, right: Float32Array, sampleRate: number): Promise<Uint8Array> {
+/** `progress` gets how much of the conversion is done (0 to 1). */
+export async function encodeMp3(
+  left: Float32Array,
+  right: Float32Array,
+  sampleRate: number,
+  progress: (fraction: number) => void = () => {},
+): Promise<Uint8Array> {
   const { Mp3Encoder } = await import('@breezystack/lamejs'); // loaded only when needed
   const encoder = new Mp3Encoder(2, sampleRate, BITRATE);
   const gain = limitingGain(left, right);
@@ -48,8 +54,12 @@ export async function encodeMp3(left: Float32Array, right: Float32Array, sampleR
   for (let from = 0, frame = 1; from < left.length; from += FRAME, frame++) {
     // (Copied: the converter may reuse its own memory.)
     chunks.push(new Uint8Array(encoder.encodeBuffer(toInt16(left, from, from + FRAME, gain), toInt16(right, from, from + FRAME, gain))));
-    if (frame % FRAMES_PER_TURN === 0) await nextTurn();
+    if (frame % FRAMES_PER_TURN === 0) {
+      progress(from / left.length);
+      await nextTurn();
+    }
   }
+  progress(1);
   chunks.push(new Uint8Array(encoder.flush()));
   const bytes = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
   let at = 0;
