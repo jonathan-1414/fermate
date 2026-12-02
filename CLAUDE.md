@@ -476,9 +476,9 @@ Schritten (erste Note antippen, auf der letzten den Finger kurz liegen lassen, m
 **Einstellungsmenü (beschlossen 21.11.2026):** nur ein Zahnrad-Symbol oben rechts neben „Neu“
 und „Speichern und teilen“ (Name „Einstellungen“ als Tooltip und für Screenreader). Inhalt: oben der Button
 die Angaben (Name(n), Klasse, Titel, direkt änderbar wie in Modul 1, geändert 22.11.2026), Instrumente
-hinzufügen, entfernen und umsortieren, Tonart (die Töne bleiben
-gleich, aus fis in G-Dur wird in C-Dur fis mit Kreuz; darunter der Button „Transponieren …“,
-siehe „Transponieren des Stücks“),
+hinzufügen, entfernen und umsortieren, Tonart (stehen schon Noten da, fragt die App, ob
+transponiert oder nur die Vorzeichnung geändert wird; bei „Nur Vorzeichnung ändern“ bleiben die
+Töne gleich, aus fis in G-Dur wird in C-Dur fis mit Kreuz; siehe „Transponieren des Stücks“),
 Auftakt. Die **Taktart** lässt sich nur ändern, solange die Partitur leer ist, sonst steht dort
 ein kurzer Hinweis. Das Tempo steht nicht im Menü, sondern als Regler bei der Wiedergabe.
 Rückgängig gilt auch für Änderungen im Einstellungsmenü, nicht aber für die Angaben.
@@ -672,10 +672,14 @@ Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeil
 **Transponieren des Stücks (beschlossen 24.11.2026, gebaut 30.11.2026):** Anwendungsfall:
 eine Melodie, die in einer Tonart eingegeben wurde, in einer anderen haben. Gewählt statt eines
 MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeiten gibt).
-- Im Einstellungsmenü unter der Tonart ein Button „Transponieren …“. Er öffnet ein kleines
-  Fenster (Tonart bisher, „Neue Tonart“ ohne Voreinstellung, Richtung; geht es nicht, steht der
-  Hinweis dort und man kann anders wählen): Zieltonart (wie im Startassistenten, „D-Dur / h-Moll“) und Richtung. Die bisherige
-  Tonart-Auswahl bleibt: dort bleiben die Töne stehen.
+- **Über die Tonart** (geändert 2.12.2026, vorher ein eigener Button „Transponieren …“ neben
+  der Tonart-Auswahl, die die Töne stehen ließ): Wer im Einstellungsmenü eine neue Tonart wählt,
+  während schon Noten dastehen, bekommt das Fenster „Tonart ändern“ („Von C-Dur / a-Moll nach
+  D-Dur / h-Moll“), Richtung und drei Buttons: „Transponieren“ (hervorgehoben, der Normalfall),
+  „Nur Vorzeichnung ändern“ (die Töne bleiben stehen, z. B. wenn die Tonart am Anfang falsch
+  gewählt war) und „Abbrechen“ (die Tonart bleibt). Geht das Transponieren nicht, steht der
+  Hinweis im Fenster und man kann anders wählen. Ist die Partitur leer, wechselt die Tonart
+  sofort ohne Fenster.
 - **Richtung:** Die App schlägt den kürzeren Weg vor (C-Dur → D-Dur nach oben, C-Dur → B-Dur
   nach unten; gleich weit: nach oben), zwei Buttons „nach oben“ und „nach unten“ ändern ihn.
 - **Immer das ganze Stück:** alle Instrumente, alle Takte, die Tonart wechselt mit. Für

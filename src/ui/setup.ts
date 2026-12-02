@@ -363,20 +363,15 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
       module.keySignatures.map((k) => ({ value: String(k), label: KEY_NAMES[k] ?? String(k) })),
       String(score.keySignature),
     );
-    key.input.addEventListener('change', () => {
-      actions.setKey(Number(key.input.value));
-      draw();
-    });
-
-    const transpose = textButton('Transponieren …', 'tool small');
-    transpose.addEventListener('click', async () => {
-      await askTransposePiece(module, score.keySignature, actions);
-      draw();
-    });
-    key.field.append(transpose);
-
     const text = `${score.timeSignature.beats}/${score.timeSignature.beatValue}`;
     const hasNotes = score.parts.some((p) => p.staves.some((s) => s.measures.some((m) => m.some((e) => e.kind === 'note'))));
+    // With notes, a new key usually means transposing: asked first (see askKeyChange).
+    key.input.addEventListener('change', async () => {
+      const target = Number(key.input.value);
+      if (hasNotes) await askKeyChange(score.keySignature, target, actions);
+      else actions.setKey(target);
+      draw();
+    });
     const meter = select('Taktart', module.timeSignatures.map((t) => ({ value: t, label: t })), text);
     meter.input.disabled = hasNotes;
     meter.input.addEventListener('change', () => {
@@ -408,54 +403,49 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
 }
 
 /**
- * "Transponieren …": the target key and the direction. The app suggests the shorter way
- * whenever another key is chosen; two buttons change it. Closes once the piece is
- * transposed; if that is not possible, the reason is shown and another choice can be made.
+ * "Tonart ändern" (2.12.2026), when a new key is chosen while there are notes already:
+ * usually the notes move with it ("Transponieren", the whole piece, the shorter way
+ * suggested, changeable with two buttons); "Nur Vorzeichnung ändern" keeps the notes as they
+ * are (e.g. the piece was begun in the wrong key). If transposing is not possible, the reason
+ * is shown and another choice can be made. "Abbrechen" leaves the key as it was.
  */
-function askTransposePiece(module: ModuleConfig, current: number, actions: Pick<SettingsActions, 'transposePiece'>): Promise<void> {
+function askKeyChange(
+  current: number,
+  target: number,
+  actions: Pick<SettingsActions, 'transposePiece' | 'setKey'>,
+): Promise<void> {
   return new Promise((resolve) => {
-    let target: number | null = null;
-    let direction: Direction = 1;
-    const dialog = el('dialog', { className: 'dialog' });
-    const key = select(
-      'Neue Tonart',
-      [
-        { value: '', label: 'Bitte wählen' },
-        ...module.keySignatures.filter((k) => k !== current).map((k) => ({ value: String(k), label: KEY_NAMES[k] ?? String(k) })),
-      ],
-      '',
-    );
+    let direction: Direction = shorterDirection(current, target);
+    const dialog = el('dialog', { className: 'dialog key-change' });
     const up = textButton('nach oben');
     const down = textButton('nach unten');
     const error = el('p', { className: 'dialog-error' });
     error.setAttribute('role', 'alert');
     const cancel = textButton('Abbrechen');
+    const keep = textButton('Nur Vorzeichnung ändern');
     const go = textButton('Transponieren', 'tool primary');
-    const name = KEY_NAMES[current] ?? String(current);
+    const from = KEY_NAMES[current] ?? String(current);
+    const to = KEY_NAMES[target] ?? String(target);
     dialog.append(
-      el('h2', { textContent: 'Transponieren' }),
-      el('p', { className: 'dialog-text', textContent: `Das ganze Stück wird versetzt, mit allen Instrumenten. Tonart bisher: ${name}.` }),
-      key.field,
+      el('h2', { textContent: 'Tonart ändern' }),
+      el('p', {
+        className: 'dialog-text',
+        textContent: `Von ${from} nach ${to}. Beim Transponieren wandern alle Noten mit, in allen Instrumenten.`,
+      }),
       el('div', { className: 'field' }, el('span', { textContent: 'Richtung' }), el('div', { className: 'segmented' }, up, down)),
+      el('p', {
+        className: 'dialog-text muted-text',
+        textContent: '„Nur Vorzeichnung ändern“ lässt die Töne stehen, z. B. wenn die Tonart am Anfang falsch gewählt war.',
+      }),
       error,
-      el('div', { className: 'dialog-actions' }, cancel, go),
+      el('div', { className: 'dialog-actions key-change-actions' }, cancel, keep, go),
     );
 
     function draw(): void {
       error.textContent = '';
-      for (const [b, d] of [[up, 1], [down, -1]] as const) {
-        b.disabled = target === null;
-        b.setAttribute('aria-pressed', String(target !== null && direction === d));
-      }
-      go.disabled = target === null;
+      for (const [b, d] of [[up, 1], [down, -1]] as const) b.setAttribute('aria-pressed', String(direction === d));
     }
     draw();
-
-    key.input.addEventListener('change', () => {
-      target = key.input.value === '' ? null : Number(key.input.value);
-      if (target !== null) direction = shorterDirection(current, target);
-      draw();
-    });
     up.addEventListener('click', () => {
       direction = 1;
       draw();
@@ -471,8 +461,11 @@ function askTransposePiece(module: ModuleConfig, current: number, actions: Pick<
     };
     const close = showDialog(dialog, finish);
     cancel.addEventListener('click', finish);
+    keep.addEventListener('click', () => {
+      actions.setKey(target);
+      finish();
+    });
     go.addEventListener('click', () => {
-      if (target === null) return;
       const reason = actions.transposePiece(target, direction);
       if (reason === null) finish();
       else error.textContent = reason;

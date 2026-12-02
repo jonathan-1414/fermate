@@ -689,6 +689,13 @@ body {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
 }
+/* "Tonart ändern": wide enough for its three buttons in one line. */
+.dialog.key-change {
+  width: min(34rem, calc(100vw - 32px));
+}
+.key-change-actions {
+  flex-wrap: wrap;
+}
 /* Tabs of the settings menu (full version). */
 .tabs {
   display: flex;
