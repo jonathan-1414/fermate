@@ -330,6 +330,15 @@ export function askHandIn(options: {
   });
 }
 
+/** Who makes Fermate and how to reach him (Impressum, 2.12.2026). */
+export const CONTACT = { name: 'Jonathan Heuer', email: 'jonathan.heuer@bertha.schule-ob.de' };
+
+/** The contact address as a link: opens the device's mail program with a subject. */
+export function contactLink(): HTMLAnchorElement {
+  const subject = encodeURIComponent('Fermate: Rückmeldung');
+  return el('a', { href: `mailto:${CONTACT.email}?subject=${subject}`, textContent: CONTACT.email });
+}
+
 /** A link that opens in a new tab, so the score stays open. */
 function externalLink(text: string, href: string): HTMLAnchorElement {
   return el('a', { href, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
@@ -340,18 +349,31 @@ function credit(name: string, href: string, ...details: (Node | string)[]): HTML
   return el('li', {}, externalLink(name, href), ...details);
 }
 
-/** Info and licenses: what Fermate uses and under which terms. */
+/** Imprint, contact, privacy, and what Fermate uses under which terms. */
 export function showInfo(): void {
   const dialog = el('dialog', { className: 'dialog info' });
   const ok = textButton('Schließen', 'tool primary');
   dialog.append(
-    el('h2', { textContent: 'Info und Lizenzen' }),
+    el('h2', { textContent: 'Impressum und Lizenzen' }),
     el(
       'p',
       { className: 'dialog-text' },
-      'Fermate ist ein kleines Notensatzprogramm für den Musikunterricht. Alle Daten bleiben auf diesem Gerät, es gibt keinen Server und keine Anmeldung. Der ',
+      'Fermate ist ein kleines Notensatzprogramm für den Musikunterricht. Der ',
       externalLink('Quellcode', 'https://github.com/jonathan-1414/fermate'),
       ' steht unter der Lizenz GNU AGPL 3.0.',
+    ),
+    el('h3', { textContent: 'Impressum und Kontakt' }),
+    el('p', { className: 'dialog-text' }, `${CONTACT.name}`, el('br'), 'E-Mail: ', contactLink()),
+    el('h3', { textContent: 'Datenschutz' }),
+    el(
+      'p',
+      { className: 'dialog-text' },
+      'Fermate speichert alles nur auf diesem Gerät, im Browser. Es gibt keine Konten, keine Anmeldung, keine Werbung und keine Auswertung, wer was schreibt. Noten, Namen und Klasse verlassen das Gerät nur, wenn du selbst eine Datei speicherst oder teilst.',
+    ),
+    el(
+      'p',
+      { className: 'dialog-text' },
+      'Die Seite liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf speichert GitHub technisch bedingt Verbindungsdaten wie die IP-Adresse. Fermate lädt sonst nichts von fremden Servern: Schriften und Klänge kommen mit der App.',
     ),
     el('h3', { textContent: 'Klang' }),
     el(

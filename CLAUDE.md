@@ -279,7 +279,7 @@ const modul1: ModuleConfig = {
   (Zahnrad oben rechts): dort stehen die Felder Name(n), Klasse und Titel wie im Startdialog.
   Jede Änderung gilt sofort; fehlen Name oder Klasse, lässt sich das Menü nicht schließen,
   stattdessen erscheint der Hinweis wie im Startdialog.
-- **Einstellungsmenü** in Modul 1: nur die Angaben und unten der Link „Info und
+- **Einstellungsmenü** in Modul 1: nur die Angaben und unten der Link „Impressum und
   Lizenzen“, geschlossen mit „Fertig“.
 - Eine Notenzeile, Violinschlüssel, C-Dur, 4/4-Takt, genau 4 Takte in einer Zeile,
   Schlussstrich automatisch, keine Taktnummern.
@@ -379,8 +379,16 @@ const modul1: ModuleConfig = {
 
 **Sonstiges**
 - Info-Seite mit Lizenzhinweisen (Samples CC BY 3.0, Schriften, verwendete Bibliotheken):
-  unauffälliger Link „Info und Lizenzen“ unten im Einstellungsmenü (eine Fußzeile gibt es
-  nicht mehr, geändert 22.11.2026), öffnet ein Fenster über der Partitur.
+  unauffälliger Link „Impressum und Lizenzen“ (bis 2.12.2026 „Info und Lizenzen“) unten im
+  Einstellungsmenü (eine Fußzeile gibt es nicht mehr, geändert 22.11.2026), öffnet ein Fenster
+  über der Partitur.
+- **Impressum und Datenschutz** (2.12.2026, beide Module): Fermate gehört zu Jonathans Arbeit
+  für die Schule, Kontakt deshalb über die Dienstadresse (in `CONTACT`, `src/ui/dialogs.ts`).
+  Die Schule wird nicht ausgeschrieben (kann nach Absprache mit der Schulleitung ergänzt
+  werden). Das Fenster beginnt mit „Impressum und Kontakt“ (Name, E-Mail als Link mit Betreff
+  „Fermate: Rückmeldung“) und „Datenschutz“ (alles bleibt im Browser; GitHub Pages speichert
+  beim Aufruf Verbindungsdaten wie die IP-Adresse; sonst nichts von fremden Servern), danach
+  die Lizenzen. Die Kurzanleitung nennt die Adresse im Kästchen „Testversion“.
 - Läuft als WebApp im Browser (Safari auf dem iPad, dazu Chrome und Firefox am Rechner).
   Eine PWA ist erst für die Vollversion vorgesehen, aber nichts verbauen, was das verhindert.
 
@@ -459,7 +467,7 @@ Testphase), bei einer neuen Partitur vor dem Startassistenten; außerdem über d
 „Kurzanleitung“ unten im Einstellungsmenü und über einen Tipp auf die Wortmarke (2.12.2026). Sie beginnt immer oben: Nur der Text scrollt,
 der Button „Los geht’s“ steht fest darunter (Safari scrollte sonst bis zum Button). Inhalt: große Wortmarke, Unterzeile „Notensatz für den Musikunterricht,
 schlicht, fürs iPad gemacht“, hell-orange hinterlegt „Testversion: Fermate wird gerade erprobt.
-Manches ändert sich noch, Rückmeldungen sind willkommen.“, vier
+Manches ändert sich noch, Rückmeldungen sind willkommen:“ und die Kontaktadresse als Link, vier
 Kernpunkte (Schreiben und hören, Bewusst reduziert, Ruhig gestaltet, Ohne Konto), „So geht’s“ mit vier Sätzen (seit 2.12.2026 auch: Pausen entstehen von selbst, eine Note löschen ergibt eine Pause; weiter im Stück über die Übersichtsleiste, Wischen scrollt nicht) und für das Markieren ein ruhendes Bild in drei
 Schritten (erste Note antippen, auf der letzten den Finger kurz liegen lassen, markiert) plus
 „Ganze Takte: auf die Taktnummer tippen“. Geschlossen mit „Los geht’s“ (aus dem Menü:
@@ -485,13 +493,13 @@ Töne gleich, aus fis in G-Dur wird in C-Dur fis mit Kreuz; siehe „Transponier
 Auftakt. Die **Taktart** lässt sich nur ändern, solange die Partitur leer ist, sonst steht dort
 ein kurzer Hinweis. Das Tempo steht nicht im Menü, sondern als Regler bei der Wiedergabe.
 Rückgängig gilt auch für Änderungen im Einstellungsmenü, nicht aber für die Angaben.
-Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeile gibt es nicht
+Unten im Einstellungsmenü steht der Link „Impressum und Lizenzen“; eine Fußzeile gibt es nicht
 (mehr Platz für die Noten, geändert 21.11.2026, seit 22.11.2026 auch in Modul 1).
 - **Reiter** (beschlossen 2.12.2026, weil das Menü länger als der Bildschirm war): drei Reiter
   „Angaben“, „Instrumente“, „Takt und Tonart“ oben im Fenster, der gewählte in `--accent`. Das
   Menü öffnet immer mit „Angaben“. Alle Reiter sind gleich hoch, damit das Fenster beim
   Umschalten nicht springt. Fehlen Name oder Klasse, springt „Fertig“ zu „Angaben“ und zeigt
-  dort den Hinweis. „Kurzanleitung“ und „Info und Lizenzen“ stehen unter jedem Reiter.
+  dort den Hinweis. „Kurzanleitung“ und „Impressum und Lizenzen“ stehen unter jedem Reiter.
   Modul 1 hat nur die Angaben und keine Reiter.
 - **Instrumente im Einstellungsmenü** (beschlossen 22.11.2026 nach der ersten Testrunde): Die
   Liste steht in der Reihenfolge der Partitur. Jede Zeile hat „↑“ und „↓“ (beim obersten bzw.

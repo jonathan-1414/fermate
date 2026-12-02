@@ -226,7 +226,7 @@ export interface SettingsActions {
   score(): Score;
   /** Name(s), class and title changed (only complete details arrive here). */
   setMeta(meta: Meta): void;
-  /** "Info und Lizenzen" (only here, to save room on the screen). */
+  /** "Impressum und Lizenzen" (only here, to save room on the screen). */
   showInfo(): void;
   /** The welcome page again ("Kurzanleitung"). */
   showGuide(): void;
@@ -258,7 +258,7 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
   const instrumentsPanel = el('div', { className: 'tab-panel' });
   const meterPanel = el('div', { className: 'tab-panel' });
   const done = textButton('Fertig', 'tool primary');
-  const info = el('button', { type: 'button', className: 'link-button', textContent: 'Info und Lizenzen' });
+  const info = el('button', { type: 'button', className: 'link-button', textContent: 'Impressum und Lizenzen' });
   info.addEventListener('click', () => actions.showInfo());
   const guide = el('button', { type: 'button', className: 'link-button', textContent: 'Kurzanleitung' });
   guide.addEventListener('click', () => actions.showGuide());
@@ -492,11 +492,11 @@ export interface BasicSettingsActions {
   showInfo(): void;
 }
 
-/** The settings menu of module 1 (gear): only the details and "Info und Lizenzen". */
+/** The settings menu of module 1 (gear): only the details and "Impressum und Lizenzen". */
 export function showBasicSettings(current: Meta, actions: BasicSettingsActions): void {
   const dialog = el('dialog', { className: 'dialog' });
   const done = textButton('Fertig', 'tool primary');
-  const info = el('button', { type: 'button', className: 'link-button', textContent: 'Info und Lizenzen' });
+  const info = el('button', { type: 'button', className: 'link-button', textContent: 'Impressum und Lizenzen' });
   info.addEventListener('click', () => actions.showInfo());
   const details = detailsSection(current, actions);
   dialog.append(

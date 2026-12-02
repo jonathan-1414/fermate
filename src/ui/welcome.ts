@@ -1,4 +1,4 @@
-import { el, showDialog, textButton } from './dialogs';
+import { contactLink, el, showDialog, textButton } from './dialogs';
 import { createWordmark } from './wordmark';
 
 /**
@@ -63,7 +63,8 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         'p',
         { className: 'welcome-test' },
         el('strong', { textContent: 'Testversion: ' }),
-        'Fermate wird gerade erprobt. Manches ändert sich noch, Rückmeldungen sind willkommen.',
+        'Fermate wird gerade erprobt. Manches ändert sich noch, Rückmeldungen sind willkommen: ',
+        contactLink(),
       ),
       el(
         'ul',
