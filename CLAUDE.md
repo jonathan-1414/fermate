@@ -245,7 +245,7 @@ Regeln:
 
 Ein Modul ist eine Konfiguration. Die App blendet aus, was das Modul nicht erlaubt, und das
 Modell lehnt unerlaubte Eingaben ab. Das Modul wird per Link gewählt
-(`…/?modul=1`). Ohne Angabe gilt Modul 1. Mit `&pausen=ja` schaltet die Lehrkraft das
+(`…/?modul=1`). Ohne Angabe gilt seit 2.12.2026 die Vollversion (vorher Modul 1; Modul 1 wurde noch nirgends benutzt). Mit `&pausen=ja` (nur Modul 1) schaltet die Lehrkraft das
 Setzen von Pausen zu (`manualRests: true`); in der App selbst gibt es dafür keinen Schalter.
 
 ```ts
@@ -401,7 +401,7 @@ Stelle, Tempo-Regler, Metronom, Einzähler, Schleife, Mitscrollen, Speichern und
 Datei, Teilen per Link, Abgabe zusätzlich als Audio, PWA.
 
 **Beta-Test (beschlossen 21.11.2026):** Zuerst wird ein Kern der Vollversion gebaut und getestet.
-Er läuft unter `…/?modul=voll`, ohne Angabe im Link startet weiter Modul 1.
+Er läuft unter `…/?modul=voll`; seit 2.12.2026 startet auch der Link ohne Angabe die Vollversion (Modul 1 über `…/?modul=1`).
 - *In der Beta:* neues Datenmodell, Eingabe mit sichtbaren Pausen und Überschreiben, alle
   Notenwerte, Punktierungen, Triolen, Haltebögen, Taktarten, Tonarten, Kreuz und Be, mehrere
   Instrumente, Klavier mit zwei Zeilen und Akkorden, Wiedergabe mit Tempo-Regler, Mischpult
@@ -850,7 +850,7 @@ Nach Schritt 8 wird Modul 1 im Unterricht getestet. Danach geht es mit der Vollv
 
 Gleiche Arbeitsweise wie in Abschnitt 7: nach jedem Schritt lauffähig, ein Commit pro Schritt,
 Tests für die Programmlogik. **Modul 1 muss nach jedem Schritt unverändert funktionieren**
-(ohne Angabe im Link startet weiter Modul 1). Die Beta läuft unter `…/?modul=voll`.
+(während der Beta startete ohne Angabe im Link Modul 1, seit 2.12.2026 die Vollversion). Die Beta läuft unter `…/?modul=voll`.
 
 1. **Datenmodell umstellen:** `Duration`, `pitches`, `Part`, `pickup` wie in 3.1. Modul 1 läuft
    auf dem neuen Modell, alle bisherigen Tests bleiben grün. Neue Modul-Konfiguration `voll`
