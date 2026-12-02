@@ -484,6 +484,12 @@ ein kurzer Hinweis. Das Tempo steht nicht im Menü, sondern als Regler bei der W
 Rückgängig gilt auch für Änderungen im Einstellungsmenü, nicht aber für die Angaben.
 Unten im Einstellungsmenü steht der Link „Info und Lizenzen“; eine Fußzeile gibt es nicht
 (mehr Platz für die Noten, geändert 21.11.2026, seit 22.11.2026 auch in Modul 1).
+- **Reiter** (beschlossen 2.12.2026, weil das Menü länger als der Bildschirm war): drei Reiter
+  „Angaben“, „Instrumente“, „Takt und Tonart“ oben im Fenster, der gewählte in `--accent`. Das
+  Menü öffnet immer mit „Angaben“. Alle Reiter sind gleich hoch, damit das Fenster beim
+  Umschalten nicht springt. Fehlen Name oder Klasse, springt „Fertig“ zu „Angaben“ und zeigt
+  dort den Hinweis. „Kurzanleitung“ und „Info und Lizenzen“ stehen unter jedem Reiter.
+  Modul 1 hat nur die Angaben und keine Reiter.
 - **Instrumente im Einstellungsmenü** (beschlossen 22.11.2026 nach der ersten Testrunde): Die
   Liste steht in der Reihenfolge der Partitur. Jede Zeile hat „↑“ und „↓“ (beim obersten bzw.
   untersten Instrument ausgegraut) und „Entfernen“. Das Klavier wandert mit beiden Zeilen.

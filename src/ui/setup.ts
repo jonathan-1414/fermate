@@ -243,25 +243,60 @@ export interface SettingsActions {
   setPickup(ticks: number): void;
 }
 
+/** The tabs of the settings menu (full version). */
+const SETTINGS_TABS = ['Angaben', 'Instrumente', 'Takt und Tonart'] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number];
+
 /**
- * The settings menu (gear): details (name(s), class, title), instruments, key, time signature (only while the score is
- * empty), pickup. Every change applies at once and can be undone.
+ * The settings menu (gear), in three tabs (2.12.2026, so that each part fits on the screen):
+ * details (name(s), class, title), instruments, and key, time signature (only while the score
+ * is empty), pickup. It always opens on "Angaben". Every change applies at once and can be
+ * undone (except the details).
  */
 export function showSettings(module: ModuleConfig, actions: SettingsActions): void {
-  const dialog = el('dialog', { className: 'dialog wide' });
-  const body = el('div', {});
+  const dialog = el('dialog', { className: 'dialog wide settings' });
+  const instrumentsPanel = el('div', { className: 'tab-panel' });
+  const meterPanel = el('div', { className: 'tab-panel' });
   const done = textButton('Fertig', 'tool primary');
   const info = el('button', { type: 'button', className: 'link-button', textContent: 'Info und Lizenzen' });
   info.addEventListener('click', () => actions.showInfo());
   const guide = el('button', { type: 'button', className: 'link-button', textContent: 'Kurzanleitung' });
   guide.addEventListener('click', () => actions.showGuide());
   const details = detailsSection(actions.score().meta, actions);
+  const detailsPanel = el('div', { className: 'tab-panel' }, ...details.fields);
+  const panels: Record<SettingsTab, HTMLDivElement> = { Angaben: detailsPanel, Instrumente: instrumentsPanel, 'Takt und Tonart': meterPanel };
+  const tabs = SETTINGS_TABS.map((name) => {
+    const tab = textButton(name, 'tool tab');
+    tab.setAttribute('role', 'tab');
+    tab.addEventListener('click', () => showTab(name));
+    return { name, tab };
+  });
+  const tabList = el('div', { className: 'tabs' }, ...tabs.map((t) => t.tab));
+  tabList.setAttribute('role', 'tablist');
+  tabList.setAttribute('aria-label', 'Einstellungen');
+  for (const { name, tab } of tabs) {
+    const panel = panels[name];
+    panel.id = `settings-${tabs.findIndex((t) => t.name === name)}`;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-label', name);
+    tab.setAttribute('aria-controls', panel.id);
+  }
+  function showTab(shown: SettingsTab): void {
+    for (const { name, tab } of tabs) {
+      tab.setAttribute('aria-selected', String(name === shown));
+      // Not hidden but invisible: all tabs keep their room, so the menu does not change its
+      // height (and the tabs do not jump) when switching.
+      panels[name].inert = name !== shown;
+    }
+    dialog.scrollTop = 0;
+  }
   dialog.append(
     el('h2', { textContent: 'Einstellungen' }),
-    ...details.elements,
-    body,
+    tabList,
+    el('div', { className: 'tab-panels' }, detailsPanel, instrumentsPanel, meterPanel),
     el('div', { className: 'dialog-actions settings-actions' }, guide, info, done),
   );
+  showTab('Angaben');
 
   function draw(): void {
     const score = actions.score();
@@ -358,21 +393,14 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
       draw();
     });
 
-    body.replaceChildren(
-      el('h3', { textContent: 'Instrumente' }),
-      list,
-      el('div', { className: 'inline-field' }, add.field, addButton),
-      el('h3', { textContent: 'Takt und Tonart' }),
-      key.field,
-      meter.field,
-      meterHint,
-      pickup,
-    );
+    instrumentsPanel.replaceChildren(list, el('div', { className: 'inline-field' }, add.field, addButton));
+    meterPanel.replaceChildren(key.field, meter.field, meterHint, pickup);
   }
   draw();
 
   const finish = () => {
     if (details.read()) close();
+    else showTab('Angaben'); // so that one sees what is missing
   };
   const close = showDialog(dialog, finish);
   done.addEventListener('click', finish);
@@ -463,7 +491,7 @@ function detailsSection(current: Meta, actions: { setMeta(meta: Meta): void }) {
     const meta = fields.peek();
     if (meta) actions.setMeta(meta);
   });
-  return { elements: [el('h3', { textContent: 'Angaben' }), ...fields.elements], read: fields.read };
+  return { heading: el('h3', { textContent: 'Angaben' }), fields: fields.elements, read: fields.read };
 }
 
 export interface BasicSettingsActions {
@@ -480,7 +508,8 @@ export function showBasicSettings(current: Meta, actions: BasicSettingsActions):
   const details = detailsSection(current, actions);
   dialog.append(
     el('h2', { textContent: 'Einstellungen' }),
-    ...details.elements,
+    details.heading,
+    ...details.fields,
     el('div', { className: 'dialog-actions settings-actions' }, info, done),
   );
   const finish = () => {

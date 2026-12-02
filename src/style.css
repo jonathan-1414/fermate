@@ -689,6 +689,31 @@ body {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
 }
+/* Tabs of the settings menu (full version). */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--muted);
+}
+.tool.tab[aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tab-panels {
+  display: grid;
+}
+.tab-panel {
+  grid-area: 1 / 1;
+}
+.tab-panel[inert] {
+  visibility: hidden;
+}
+.tab-panel > :first-child {
+  margin-top: 0;
+}
 .dialog h3 {
   margin: 16px 0 8px;
   font-size: 1.05rem;
