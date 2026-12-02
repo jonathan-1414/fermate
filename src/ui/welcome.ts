@@ -79,6 +79,8 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         {},
         el('li', { textContent: 'Notenwert unten wählen, aufs Notensystem tippen.' }),
         el('li', { textContent: 'Antippen wählt aus, ein zweiter Tipp ändert.' }),
+        el('li', {}, el('strong', { textContent: 'Pausen' }), ' entstehen von selbst. Wer eine Pause will, löscht eine Note.'),
+        el('li', {}, el('strong', { textContent: 'Weiter im Stück:' }), ' auf die Leiste unter den Noten tippen (bei vielen Instrumenten auch rechts). Wischen scrollt nicht.'),
         el('li', {}, el('strong', { textContent: 'Markieren:' }), ' Ganze Takte: auf die Taktnummer tippen. Sonst so:'),
       ),
       markingPicture(),
