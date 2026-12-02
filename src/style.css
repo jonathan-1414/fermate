@@ -97,6 +97,9 @@ body {
 .tool-group.corner {
   flex: none;
   flex-wrap: nowrap;
+  /* Set apart from "Liedtext" like the other groups from each other (2.12.2026);
+     smaller on narrow screens, so that the bar does not wrap earlier. */
+  margin-left: clamp(0px, 4vw, 40px);
 }
 .tool.icon {
   justify-content: center;
