@@ -69,7 +69,7 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
       el(
         'ul',
         {},
-        item('Schreiben und hören:', 'Jedes Stück lässt sich sofort mit echten Instrumentenklängen abspielen. Die Klänge lassen sich beliebig ändern.'),
+        item('Schreiben und hören:', 'Jedes Stück lässt sich sofort mit echten Instrumentenklängen abspielen. Die Klänge lassen sich jederzeit ändern.'),
         item('Bewusst reduziert:', 'bis zu 10 Instrumente, Klavier mit Akkorden, gängige Takt- und Tonarten.'),
         item('Ruhig gestaltet:', 'Das Notenbild steht im Mittelpunkt.'),
         item('Ohne Konto:', 'Alles bleibt auf dem Gerät. Speichern als Datei, PDF oder Audio (MP3), Weitergabe über das Teilen-Menü.'),
@@ -80,9 +80,9 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         {},
         el('li', {}, el('strong', { textContent: 'Notenwert' }), ' unten wählen, aufs Notensystem tippen.'),
         el('li', {}, 'Antippen ', el('strong', { textContent: 'wählt aus' }), ', ein zweiter Tipp ', el('strong', { textContent: 'ändert' }), '.'),
-        el('li', { textContent: 'Pausen entstehen von selbst. Wer eine Pause will, löscht eine Note.' }),
-        el('li', { textContent: 'Scrollen im Stück: auf die Leiste unter den Noten tippen (bei vielen Instrumenten auch rechts). Wischen scrollt nicht.' }),
-        el('li', { textContent: 'Markieren: Ganze Takte: auf die Taktnummer tippen. Sonst so:' }),
+        el('li', {}, el('strong', { textContent: 'Pausen' }), ' entstehen von selbst. Wer eine Pause will, löscht eine Note.'),
+        el('li', {}, el('strong', { textContent: 'Scrollen im Stück:' }), ' auf die Leiste unter den Noten tippen (bei vielen Instrumenten auch rechts). Wischen scrollt nicht.'),
+        el('li', {}, el('strong', { textContent: 'Markieren:' }), ' Ganze Takte: auf die Taktnummer tippen. Sonst so:'),
       ),
       markingPicture(),
     );
