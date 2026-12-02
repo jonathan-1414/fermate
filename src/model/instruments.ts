@@ -1,6 +1,7 @@
 import type { ModuleConfig } from '../modules/types';
 import type { EditResult } from './edit';
 import { fromItems } from './items';
+import { cleanTies } from './sequence';
 import { measureLengths } from './meter';
 import { parsePitch, pitchToMidi } from './pitch';
 import type { Part, Pitch, Score, Staff } from './types';
@@ -35,6 +36,9 @@ export const INSTRUMENTS: Instrument[] = [
   { id: 'trombone', name: 'Posaune', short: 'Pos.', clefs: ['bass'], range: { low: 'E2', high: 'F4' }, chords: false },
   { id: 'tuba', name: 'Tuba', short: 'Tb.', clefs: ['bass'], range: { low: 'F1', high: 'Bb3' }, chords: false },
   { id: 'piano', name: 'Klavier', short: 'Klav.', clefs: ['treble', 'bass'], range: { low: 'A0', high: 'C8' }, chords: true },
+  // The piano on one staff (2.12.2026): e.g. to hear a melody on the piano by switching the
+  // instrument. Treble clef when added; a switched staff keeps its clef.
+  { id: 'pianoLine', name: 'Klavier (eine Notenzeile)', short: 'Klav.', clefs: ['treble'], range: { low: 'A0', high: 'C8' }, chords: true },
   { id: 'violin', name: 'Violine', short: 'Vl.', clefs: ['treble'], range: { low: 'G3', high: 'D6' }, chords: false },
   { id: 'viola', name: 'Viola', short: 'Va.', clefs: ['treble'], range: { low: 'C3', high: 'F5' }, chords: false },
   { id: 'cello', name: 'Violoncello', short: 'Vc.', clefs: ['bass'], range: { low: 'C2', high: 'G4' }, chords: false },
@@ -43,6 +47,16 @@ export const INSTRUMENTS: Instrument[] = [
 
 export function instrumentById(id: string): Instrument | undefined {
   return INSTRUMENTS.find((i) => i.id === id);
+}
+
+/** The pianos can each be in the score only once. */
+export function onlyOnce(id: string): boolean {
+  return id === 'piano' || id === 'pianoLine';
+}
+
+/** Can this instrument be added (or switched to) here? A piano is not there yet. */
+export function isAvailable(score: Score, id: string, except = -1): boolean {
+  return !onlyOnce(id) || !score.parts.some((p, i) => i !== except && p.instrument === id);
 }
 
 /**
@@ -125,7 +139,7 @@ export function addPart(
   const instrument = instrumentById(instrumentId);
   if (!instrument) return { ok: false, error: 'unknown-instrument' };
   if (score.parts.length >= module.maxParts) return { ok: false, error: 'too-many-instruments' };
-  if (instrumentId === 'piano' && score.parts.some((p) => p.instrument === 'piano')) return { ok: false, error: 'piano-only-once' };
+  if (!isAvailable(score, instrumentId)) return { ok: false, error: 'piano-only-once' };
   const staves = instrument.id === 'piano' ? Math.min(2, module.maxStaves) : 1;
   const copy = structuredClone(score);
   const order = (id: string) => INSTRUMENTS.findIndex((i) => i.id === id);
@@ -178,4 +192,52 @@ export function completeStaves(score: Score, module: ModuleConfig): Score {
     }
   }
   return copy;
+}
+
+/**
+ * Can the instrument of this part be switched (2.12.2026)? Not the piano with two staves:
+ * every other instrument has one staff, so the notes simply stay where they are.
+ */
+export function canSwitch(part: Part): boolean {
+  return (instrumentById(part.instrument)?.clefs.length ?? 1) === 1;
+}
+
+/** The instruments this part can switch to: all with one staff (a piano only if not there yet). */
+export function switchTargets(score: Score, index: number): Instrument[] {
+  return INSTRUMENTS.filter((i) => i.clefs.length === 1 && isAvailable(score, i.id, index));
+}
+
+/** Would switching lose notes of chords (the new instrument has no chords: only the highest stays)? */
+export function chordTonesLost(score: Score, index: number, instrumentId: string): boolean {
+  if (instrumentById(instrumentId)?.chords) return false;
+  return score.parts[index].staves.some((s) => s.measures.some((m) => m.some((e) => e.kind === 'note' && e.pitches.length > 1)));
+}
+
+/**
+ * Switches the instrument of a part (2.12.2026): the notes stay as they sound, the
+ * clef becomes the new instrument's (the piano on one staff keeps the clef the staff has,
+ * so a melody stays easy to read). Notes outside the new range are allowed (they are
+ * marked). Without chords, only the highest note of a chord stays. Volume, mute and solo
+ * stay; "shown transposed" goes back to sounding.
+ */
+export function changeInstrument(score: Score, index: number, instrumentId: string): EditResult {
+  const part = score.parts[index];
+  const instrument = instrumentById(instrumentId);
+  if (!part || !instrument) return { ok: false, error: 'unknown-instrument' };
+  if (!canSwitch(part) || instrument.clefs.length !== 1) return { ok: false, error: 'cannot-switch' };
+  if (!isAvailable(score, instrumentId, index)) return { ok: false, error: 'piano-only-once' };
+  if (part.instrument === instrumentId) return { ok: false, error: 'same-instrument' };
+  const copy = structuredClone(score);
+  const changed = copy.parts[index];
+  changed.instrument = instrumentId;
+  delete changed.transposed;
+  for (const staff of changed.staves) {
+    if (instrumentId !== 'pianoLine') staff.clef = instrument.clefs[0];
+    if (instrument.chords) continue;
+    for (const measure of staff.measures) {
+      for (const event of measure) if (event.kind === 'note' && event.pitches.length > 1) event.pitches = [event.pitches.reduce((a, b) => (pitchToMidi(b) > pitchToMidi(a) ? b : a))];
+    }
+    cleanTies(staff); // a tie only stays where the next note has the same pitch
+  }
+  return { ok: true, score: copy };
 }

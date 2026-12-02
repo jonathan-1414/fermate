@@ -19,6 +19,8 @@ export const MODUL1_PIANO = set('piano', 'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5');
 
 export const SAMPLES: Record<string, SampleSet> = {
   piano: set('piano', 'C1 E1 Gs1 C2 E2 Gs2 C3 E3 Gs3 C4 E4 Gs4 C5 E5 Gs5 C6 E6 Gs6 C7 E7 Gs7 C8'),
+  // The piano on one staff sounds like the piano (same recordings).
+  pianoLine: set('piano', 'C1 E1 Gs1 C2 E2 Gs2 C3 E3 Gs3 C4 E4 Gs4 C5 E5 Gs5 C6 E6 Gs6 C7 E7 Gs7 C8'),
   flute: set('flute', 'C4 E4 A4 C5 E5 A5 C6 E6 A6 C7', 0.4),
   clarinet: set('clarinet', 'D3 F3 As3 D4 F4 As4 D5 F5 As5 D6 Fs6', 0.4),
   saxophone: set('saxophone', 'Cs3 F3 As3 D4 Fs4 As4 D5 Fs5', 0.4),

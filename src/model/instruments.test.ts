@@ -3,7 +3,7 @@ import { modul1 } from '../modules/modul1';
 import { voll } from '../modules/voll';
 import { describe as show, ok, p } from '../test/helpers';
 import { plain } from './duration';
-import { addPart, completeStaves, entryRange, isOutsideRange, movePart, partNames, removePart } from './instruments';
+import { addPart, changeInstrument, chordTonesLost, completeStaves, entryRange, isOutsideRange, movePart, partNames, removePart, switchTargets } from './instruments';
 import { setPickup } from './measures';
 import { writeNoteAt } from './overwrite';
 import { pitchToMidi } from './pitch';
@@ -82,6 +82,65 @@ describe('instruments', () => {
     const score = add(createEmptyScore(voll), 'violin');
     expect(instruments(ok(removePart(score, 0)))).toEqual(['violin']);
     expect(removePart(createEmptyScore(voll), 0)).toEqual({ ok: false, error: 'last-instrument' });
+  });
+});
+
+describe('switching the instrument', () => {
+  // Violin and piano; the violin has a tied note over the bar line and a chord-free melody.
+  function score() {
+    let s = add(createEmptyScore(voll), 'violin');
+    const violin = 2; // staves: piano treble, piano bass, violin
+    s = ok(writeNoteAt(s, voll, { staff: violin, measure: 0, tick: 0 }, [p('A4')], plain(96)));
+    s = ok(writeNoteAt(s, voll, { staff: violin, measure: 0, tick: 96 }, [p('C4')], plain(96)));
+    return s;
+  }
+
+  it('the notes stay as they sound, the clef follows the new instrument, the mixer stays', () => {
+    const before = score();
+    before.parts[1].volume = 0.5;
+    before.parts[1].transposed = true;
+    const after = ok(changeInstrument(before, 1, 'cello'));
+    expect(after.parts[1].instrument).toBe('cello');
+    expect(after.parts[1].staves[0].clef).toBe('bass');
+    expect(show(after.parts[1].staves[0].measures[0])).toEqual(show(before.parts[1].staves[0].measures[0]));
+    expect(after.parts[1]).toMatchObject({ volume: 0.5, mute: false, solo: false });
+    expect(after.parts[1].transposed).toBeUndefined();
+    expect(before.parts[1].instrument).toBe('violin'); // the old score is unchanged (undo)
+  });
+
+  it('notes outside the new range stay (they are marked)', () => {
+    const after = ok(changeInstrument(score(), 1, 'contrabass'));
+    expect(isOutsideRange(after.parts[1], p('A4'))).toBe(true);
+    expect(show(after.parts[1].staves[0].measures[0])).toEqual(['n96@0 A4', 'n96@96 C4']);
+  });
+
+  it('the piano on one staff keeps the clef; chords from it keep only the highest note', () => {
+    let s = ok(changeInstrument(add(createEmptyScore(voll), 'cello'), 1, 'pianoLine'));
+    expect(s.parts[1].staves[0].clef).toBe('bass');
+    s = ok(writeNoteAt(s, voll, { staff: 2, measure: 0, tick: 0 }, [p('C3'), p('E3'), p('G3')], plain(192)));
+    expect(chordTonesLost(s, 1, 'flute')).toBe(true);
+    expect(chordTonesLost(s, 1, 'piano')).toBe(false);
+    const flute = ok(changeInstrument(s, 1, 'flute'));
+    expect(flute.parts[1].staves[0].clef).toBe('treble');
+    expect(show(flute.parts[1].staves[0].measures[0])).toEqual(['n192@0 G3']);
+  });
+
+  it('not the piano with two staves, not to it, and each piano only once', () => {
+    let s = score();
+    expect(changeInstrument(s, 0, 'flute')).toEqual({ ok: false, error: 'cannot-switch' });
+    expect(changeInstrument(s, 1, 'piano')).toEqual({ ok: false, error: 'cannot-switch' });
+    expect(switchTargets(s, 1).map((i) => i.id)).toContain('pianoLine');
+    expect(switchTargets(s, 1).map((i) => i.id)).not.toContain('piano');
+    s = add(s, 'pianoLine');
+    expect(changeInstrument(s, 2, 'pianoLine')).toEqual({ ok: false, error: 'piano-only-once' });
+    expect(switchTargets(s, 2).map((i) => i.id)).not.toContain('pianoLine');
+    expect(switchTargets(s, 1).map((i) => i.id)).toContain('pianoLine'); // itself
+  });
+
+  it('numbers follow: two violins, one becomes a viola', () => {
+    const s = add(score(), 'violin');
+    expect(partNames(s)).toEqual(['Klavier', 'Violine 1', 'Violine 2']);
+    expect(partNames(ok(changeInstrument(s, 2, 'viola')))).toEqual(['Klavier', 'Violine', 'Viola']);
   });
 });
 

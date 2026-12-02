@@ -26,6 +26,8 @@ export type EditError =
   | 'triplet-position' // a triplet group must start on a beat
   | 'inside-triplet' // a plain value cannot start in the middle of a triplet group
   | 'chords-not-allowed' // more than one pitch where chords are not allowed
+  | 'cannot-switch' // the piano with two staves cannot switch its instrument (instruments.ts)
+  | 'same-instrument' // switching to the instrument it already is
   | 'duplicate-tone' // this tone is already in the chord
   | 'unknown-instrument'
   | 'too-many-instruments'

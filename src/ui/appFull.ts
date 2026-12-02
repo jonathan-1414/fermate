@@ -21,7 +21,7 @@ import {
   writeNoteAt,
 } from '../model/overwrite';
 import { pitchAtStaffPosition, pitchToMidi } from '../model/pitch';
-import { completeStaves, entryRange, instrumentById, partNames } from '../model/instruments';
+import { canSwitch, changeInstrument, chordTonesLost, completeStaves, entryRange, instrumentById, partNames, switchTargets } from '../model/instruments';
 import { createEmptyScore } from '../model/score';
 import { finishSyllable, setLyric, lyricAt, lyricPosition, splitLyric, typeLyric } from '../model/lyrics';
 import { eventAtPosition, nextPosition, positionAtTick } from '../model/sequence';
@@ -61,7 +61,7 @@ import { readFermateFile, type ReadError } from '../export/fermateFile';
 import { createLyricField } from './lyricField';
 import { createTimedReveal } from './timedReveal';
 import { createFullToolbar } from './toolbarFull';
-import { showMixer, showTempo } from './mixer';
+import { showMixer, showTempo, type MixerPart } from './mixer';
 import { askInstruments, askMeter, showSettings, type MeterChoice } from './setup';
 import { createConfiguredScore } from '../model/setup';
 import { transposePiece } from '../model/transposePiece';
@@ -235,6 +235,26 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
   }
 
   /** Keeps an edit (with undo) if it worked; otherwise nothing changes. */
+  /**
+   * Another instrument for a part (settings menu and mixer, 2.12.2026): the notes stay.
+   * Asks first if chord notes would be lost; stops the playback; one undo step.
+   */
+  async function switchInstrument(index: number, id: string): Promise<boolean> {
+    if (chordTonesLost(score, index, id)) {
+      const name = partNames(score)[index];
+      const to = instrumentById(id)?.name ?? id;
+      const question = `${name} zu ${to} wechseln? ${to} spielt keine Akkorde: Von jedem Akkord bleibt nur der höchste Ton.`;
+      if (!(await confirm(question, 'Wechseln'))) return false;
+    }
+    const result = changeInstrument(score, index, id);
+    if (!result.ok) return false;
+    player.stop();
+    playedScore = null;
+    commit(result);
+    render();
+    return true;
+  }
+
   function commit(result: EditResult): boolean {
     if (!result.ok) return false;
     history.push({ score, cursor });
@@ -341,9 +361,18 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       render();
     },
     openMixer() {
-      const names = partNames(score);
+      const rows = (): MixerPart[] => {
+        const names = partNames(score);
+        return score.parts.map((part, i) => ({
+          name: names[i],
+          volume: part.volume,
+          mute: part.mute,
+          solo: part.solo,
+          instrument: canSwitch(part) ? { current: part.instrument, choices: switchTargets(score, i) } : null,
+        }));
+      };
       showMixer(
-        score.parts.map((part, i) => ({ name: names[i], volume: part.volume, mute: part.mute, solo: part.solo })),
+        rows(),
         (mix) => {
           const wasPlaying = playedScore !== null;
           const parts = score.parts.map((part, i) => ({ ...part, volume: mix[i].volume, mute: mix[i].mute, solo: mix[i].solo }));
@@ -352,6 +381,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
           player.setMix(mixOf(score));
           render();
         },
+        async (index, id) => ((await switchInstrument(index, id)) ? rows() : null),
       );
     },
     undo() {
@@ -411,6 +441,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
           if (staff >= 0) cursor = { ...cursor, staff };
           render();
         },
+        switchInstrument,
         setTransposed(index, on) {
           if (commit(setTransposed(score, index, on))) render();
         },

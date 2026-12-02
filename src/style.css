@@ -672,10 +672,15 @@ body {
 /* Mixer and tempo (full version) */
 .mixer-row {
   display: grid;
-  grid-template-columns: minmax(6rem, auto) 1fr auto auto;
+  /* The same width in every row, so that the sliders line up (the names are choice lists). */
+  grid-template-columns: min(15.5rem, 42%) 1fr auto auto;
   align-items: center;
   gap: 10px;
   margin: 10px 0;
+}
+.mixer-row .instrument-select {
+  width: 100%;
+  min-width: 0;
 }
 .mixer-name.muted {
   color: var(--muted);
@@ -702,7 +707,7 @@ body {
   font-size: 36px;
 }
 .dialog.mixer {
-  width: min(34rem, calc(100vw - 32px));
+  width: min(40rem, calc(100vw - 32px));
 }
 
 /* Start wizard and settings (full version) */
@@ -763,9 +768,12 @@ body {
   gap: 8px;
   padding: 4px 0;
 }
-/* The name takes the room, arrows and "Entfernen" stand on the right. */
-.instrument-list li > span {
+/* The name takes the room, arrows and "Entfernen" stand on the right. The name is a
+   choice list to switch the instrument (not for the piano with two staves). */
+.instrument-list li > span,
+.instrument-list li > .instrument-select {
   flex: 1;
+  min-width: 0;
 }
 .tool.arrow {
   justify-content: center;

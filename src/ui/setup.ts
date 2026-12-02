@@ -1,6 +1,7 @@
 import { TRANSPOSITIONS } from '../model/transpose';
 import { shorterDirection, type Direction } from '../model/transposePiece';
-import { INSTRUMENTS, instrumentById, partNames } from '../model/instruments';
+import { canSwitch, INSTRUMENTS, instrumentById, isAvailable, onlyOnce, partNames, switchTargets } from '../model/instruments';
+import { instrumentSelect } from './instrumentSelect';
 import { fullMeasureLength, isCompound, pickupUnit } from '../model/meter';
 import { parseTimeSignature } from '../model/score';
 import type { Score } from '../model/types';
@@ -72,7 +73,7 @@ export function askInstruments(chosen: string[], max: number): Promise<string[] 
     const next = textButton('Weiter', 'tool primary');
     dialog.append(
       el('h2', { textContent: 'Instrumente' }),
-      el('p', { className: 'dialog-text', textContent: `Wähle bis zu ${max} Instrumente. Das Klavier hat zwei Notenzeilen und kommt nur einmal vor.` }),
+      el('p', { className: 'dialog-text', textContent: `Wähle bis zu ${max} Instrumente. Das Klavier gibt es mit zwei Notenzeilen oder mit einer, jedes nur einmal.` }),
       body,
       el('div', { className: 'dialog-actions' }, back, next),
     );
@@ -84,7 +85,7 @@ export function askInstruments(chosen: string[], max: number): Promise<string[] 
         { className: 'instrument-choice' },
         ...INSTRUMENTS.map((instrument) => {
           const b = textButton(`+ ${instrument.name}`);
-          b.disabled = full || (instrument.id === 'piano' && list.includes('piano'));
+          b.disabled = full || (onlyOnce(instrument.id) && list.includes(instrument.id));
           b.addEventListener('click', () => {
             list.push(instrument.id);
             draw();
@@ -234,6 +235,8 @@ export interface SettingsActions {
   removeInstrument(index: number): Promise<void>;
   /** One place up (-1) or down (+1). */
   moveInstrument(index: number, direction: -1 | 1): void;
+  /** Another instrument for this part (the notes stay). False if it was not switched. */
+  switchInstrument(index: number, id: string): Promise<boolean>;
   /** Show a transposing instrument transposed (written) or sounding. */
   setTransposed(index: number, on: boolean): void;
   setKey(key: number): void;
@@ -343,11 +346,19 @@ export function showSettings(module: ModuleConfig, actions: SettingsActions): vo
           });
           switches.push(b);
         }
-        return el('li', {}, el('span', { textContent: name }), ...switches, arrow(-1), arrow(1), remove);
+        // The name is a choice list: another instrument for the same notes (not the piano
+        // with two staves).
+        const label = canSwitch(part)
+          ? instrumentSelect(name, part.instrument, switchTargets(score, index), async (id) => {
+              await actions.switchInstrument(index, id);
+              draw();
+            })
+          : el('span', { textContent: name });
+        return el('li', {}, label, ...switches, arrow(-1), arrow(1), remove);
       }),
     );
     const staffCount = score.parts.reduce((n, p) => n + p.staves.length, 0);
-    const available = INSTRUMENTS.filter((i) => !(i.id === 'piano' && ids.includes('piano')));
+    const available = INSTRUMENTS.filter((i) => isAvailable(score, i.id));
     const add = select('Instrument hinzufügen', available.map((i) => ({ value: i.id, label: i.name })), available[0]?.id ?? '');
     const addButton = textButton('Hinzufügen');
     const full = ids.length >= module.maxParts || staffCount >= module.maxStaves;

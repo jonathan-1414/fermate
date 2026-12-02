@@ -199,8 +199,8 @@ interface ChordSymbol {
 
 Was zu einem Instrument fest gehört (deutscher Name, Schlüssel, Tonumfang, Klänge, ob Akkorde
 erlaubt sind), steht in einer Instrumenten-Tabelle im Code, nicht in der Datei. Dasselbe
-Instrument darf mehrmals vorkommen (die App nummeriert: Violine 1, Violine 2), das Klavier nur
-einmal. Beim Klavier dürfen Noten frei auf beiden Zeilen stehen (beide mit dem Tonumfang des
+Instrument darf mehrmals vorkommen (die App nummeriert: Violine 1, Violine 2), das Klavier und
+das „Klavier (eine Notenzeile)“ je nur einmal. Beim Klavier dürfen Noten frei auf beiden Zeilen stehen (beide mit dem Tonumfang des
 Klaviers), beide Zeilen klingen als ein Klavier.
 
 Regeln:
@@ -475,8 +475,8 @@ Schritten (erste Note antippen, auf der letzten den Finger kurz liegen lassen, m
 
 **Startassistent (beschlossen 21.11.2026):** drei kurze Seiten, nicht wegklickbar.
 1. *Angaben:* Name(n), Klasse, Titel wie in Modul 1 (Namen und Klasse Pflicht).
-2. *Instrumente:* Liste der 13 Instrumente mit „+“, **ohne Voreinstellung** (mindestens ein
-   Instrument muss gewählt werden), höchstens 10 (geändert 22.11.2026, vorher 5), Klavier nur
+2. *Instrumente:* Liste der 14 Instrumente (seit 2.12.2026 mit „Klavier (eine Notenzeile)“) mit „+“, **ohne Voreinstellung** (mindestens ein
+   Instrument muss gewählt werden), höchstens 10 (geändert 22.11.2026, vorher 5), jedes Klavier nur
    einmal, gleiche Instrumente werden nummeriert. Schlüssel setzt die App, die Reihenfolge ist
    automatisch die übliche Partiturordnung (Holz, Blech, Klavier, Streicher); umsortieren
    danach im Einstellungsmenü.
@@ -509,6 +509,17 @@ Unten im Einstellungsmenü steht der Link „Impressum und Lizenzen“; eine Fu�
   hinzugefügtes Instrument kommt vor das erste Instrument, das in der üblichen Partiturordnung
   später kommt; von dort lässt es sich verschieben. „Entfernen“ fragt **immer** nach („Flöte
   entfernen?“, mit Noten zusätzlich „Die Noten dieses Instruments gehen verloren.“).
+- **Instrument wechseln** (beschlossen 2.12.2026, damit Schüler.innen ein Stück auf
+  verschiedenen Instrumenten ausprobieren können): Im Reiter „Instrumente“ und im Mischpult ist
+  der Name jedes Instruments eine Auswahlliste. Eine andere Wahl wechselt das Instrument, die
+  Noten bleiben, wie sie klingen. Der Schlüssel wird der des neuen Instruments („Klavier (eine
+  Notenzeile)“ behält den Schlüssel der Zeile), Töne außerhalb des neuen Tonumfangs werden farbig
+  markiert. Lautstärke, Stumm, Solo und Liedtext bleiben, „transponiert anzeigen“ geht zurück auf
+  klingend, die Nummern passen sich an. Spielt das neue Instrument keine Akkorde, fragt die App
+  vorher und lässt von jedem Akkord nur den höchsten Ton stehen (Haltebögen nur, wo der nächste
+  Ton gleich ist). Ein Rückgängig-Schritt, die Wiedergabe hält an. Das Klavier mit zwei Zeilen
+  wechselt nicht und ist kein Ziel (dafür gibt es „Klavier (eine Notenzeile)“, Klavierklang,
+  ganze Tastatur, Akkorde, neu im Violinschlüssel); jedes Klavier nur einmal.
 
 **Dateien und PDF (beschlossen 22.11.2026):**
 - **Als Datei speichern:** über „Speichern und teilen“ (Teilen-Symbol) mit „Fermate-Datei“, Name
@@ -545,7 +556,8 @@ Unten im Einstellungsmenü steht der Link „Impressum und Lizenzen“; eine Fu�
 - **Tempo:** Button „♩ = 90“ öffnet einen Regler (40 bis 200).
 - Im Hochformat dürfen die Leisten in zwei Zeilen umbrechen.
 - **Mischpult:** Button „Mischpult“ öffnet ein Fenster über den Noten (wie „Angaben“), eine
-  Zeile pro Instrument mit Lautstärkeregler, „Stumm“ und „Solo“, geschlossen mit „Fertig“. Auf
+  Zeile pro Instrument mit Instrument (Auswahlliste zum Wechseln, seit 2.12.2026),
+  Lautstärkeregler, „Stumm“ und „Solo“, geschlossen mit „Fertig“. Auf
   schmalen Bildschirmen füllt es fast den ganzen Bildschirm. Ein stummes Instrument erkennt man
   am grauen Kurznamen im Rand links.
 - **Was klingt** (beschlossen 22.11.2026 nach der ersten Testrunde): Ist bei mindestens einem
@@ -725,9 +737,9 @@ MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeite
 
 **Weitere Funktionen (Entwurf):**
 - Bis zu 10 Instrumente (geändert 22.11.2026, vorher 5), jedes mit eigener Notenzeile, das
-  Klavier mit zwei Zeilen (höchstens 11 Zeilen). Kurzer Assistent beim Anlegen: Instrumente wählen, Klavier nur einmal.
+  Klavier mit zwei Zeilen (höchstens 11 Zeilen). Kurzer Assistent beim Anlegen: Instrumente wählen, jedes Klavier nur einmal.
 - Instrumente: Flöte, Klarinette, Fagott, Saxofon, Trompete, Horn, Posaune, Tuba, Violine,
-  Viola, Violoncello, Kontrabass, Klavier. Samples aus *tonejs-instruments*. Viola ohne eigene
+  Viola, Violoncello, Kontrabass, Klavier, Klavier (eine Notenzeile; seit 2.12.2026). Samples aus *tonejs-instruments*. Viola ohne eigene
   Samples: tief aus Cello-, hoch aus Violinen-Samples. Nur die verwendeten Instrumente laden.
 - Schlüssel automatisch nach Instrument: Violin- oder Bassschlüssel. Die Viola wird im
   Violinschlüssel notiert, weitere Schlüssel gibt es nicht.
