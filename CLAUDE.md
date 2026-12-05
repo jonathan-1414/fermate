@@ -704,7 +704,9 @@ Modul 1 bleibt ohne Tastatur. Am iPad nur mit angesteckter Tastatur (die Bildsch
 erscheint nur in Textfeldern). Wirkt nicht, solange ein Textfeld (Liedtext, Angaben) oder ein
 Fenster offen ist.
 - *Tonhöhen:* `c d e f g a h` schreiben an der Cursor-Stelle eine Note und setzen den Cursor
-  weiter, wie ein Tipp aufs Notensystem; die Note folgt der Tonart (f in G-Dur → fis).
+  weiter, wie ein Tipp aufs Notensystem; die Note folgt der Tonart (f in G-Dur → fis). Steht
+  der Cursor auf einer Note, wird sie überschrieben (neuer Ton, gleiche Länge) und der Cursor
+  geht weiter (anders als beim Tippen kein „erst auswählen“, Rückgängig holt sie zurück).
   Shift + Buchstabe fügt dem ausgewählten Akkord einen Ton hinzu (nur Klavier).
 - *Oktave:* der Ton, der der vorigen Note am nächsten liegt (höchstens eine Quarte entfernt);
   die erste Note einer Zeile in der Mitte des Tonumfangs.
@@ -717,11 +719,20 @@ Fenster offen ist.
 - *Bewegen und Bearbeiten:* ← → Cursor zur vorigen/nächsten Note oder Pause; ↑ ↓ Ton höher/tiefer;
   Strg + ↑ ↓ (Mac/iPad ⌘) Oktave höher/tiefer; Shift + ← → markieren; Entf/⌫ Löschen;
   Strg + Z / Strg + Shift + Z Rückgängig/Wiederholen; Strg + C / Strg + V Kopieren/Einfügen;
-  Leertaste Abspielen/Stopp. Ein anderes Instrument wählt man weiter durch Antippen (keine
+  Leertaste Abspielen/Stopp; Strg + Plus/Minus (Mac ⌘) wie die Lupen „Größer“/„Kleiner“,
+  Strg + 0 Normalgröße (statt des Browser-Zooms). Ein anderes Instrument wählt man weiter durch Antippen (keine
   Taste dafür, Bild ↑/↓ bewusst nicht belegt).
 - Bei transponiert angezeigten Instrumenten gilt der angezeigte (gegriffene) Notenname.
   Beim Eingeben erklingt kein Ton (wie beim Tippen).
 - Keine Tasten für Liedtext (eigenes Feld) und Akkordsymbole (noch nicht gebaut).
+- *Konflikte vermeiden* (geprüft 5.12.2026): Die App fängt ihre Tasten vor dem Browser ab
+  (Leertaste drückt keinen Button mit Fokus und scrollt nicht). Mit Strg, ⌘ oder Alt reagiert
+  sie nur auf ihre eigenen Kürzel, alle anderen bleiben beim Browser bzw. System. Am Mac gilt
+  ⌘ statt Strg (Strg + ↑ ↓ gehört dort Mission Control); Strg + Z und ⌘ + Z gehen beide.
+  Akkordton nur mit gedrückter Shift-Taste, nicht durch die Feststelltaste. Es zählt das Zeichen,
+  nicht die Lage der Taste (Z/Y auf deutschen Tastaturen, `#`). Gehaltene Tasten wiederholen
+  nur bei Pfeilen, nicht bei Buchstaben, Ziffern und Leertaste. Tasten für etwas, das gerade
+  nicht erlaubt ist (z. B. `1` im 3/4, `3` im 6/8), tun nichts.
 - *Auffinden:* Die Tooltips der Buttons nennen die Taste („Viertel (4)“), die Kurzanleitung
   bekommt einen kleinen Abschnitt „Mit der Tastatur“.
 
