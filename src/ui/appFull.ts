@@ -68,6 +68,7 @@ import { transposePiece } from '../model/transposePiece';
 import { addPart, movePart, removePart } from '../model/instruments';
 import { deleteMeasures, insertMeasure, setKeySignature, setPickup, setTimeSignature } from '../model/measures';
 import { createOverview, createVerticalOverview } from './overview';
+import { preventPageZoom } from './noPageZoom';
 
 const NOTE_NAMES_SHOW_MS = 5000;
 const NOTE_NAMES_LOCK_MS = 30000;
@@ -112,6 +113,7 @@ type Gesture =
  * sets a note there (it overwrites), on a selected note it changes the pitch.
  */
 export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
+  preventPageZoom(); // no browser zoom anywhere, the music has its own (5.12.2026)
   root.innerHTML = `
     <header class="toolbar"></header>
     <main class="score-area full"><div class="sheet"><div class="score-frame"><div id="score"></div><div></div></div></div></main>
@@ -1398,10 +1400,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     },
     { passive: false },
   );
-  // Safari zooms the page with its own gesture events: not on the music.
-  for (const type of ['gesturestart', 'gesturechange']) {
-    scoreElement.addEventListener(type, (event) => event.preventDefault());
-  }
+  // Safari's own gesture events are cancelled for the whole page (noPageZoom.ts).
 
   /**
    * Lupe + / Lupe −: one step larger or smaller; the middle of the visible music stays in

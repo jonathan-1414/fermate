@@ -217,6 +217,13 @@ body {
   white-space: nowrap;
 }
 
+/* Full version: no page zoom anywhere, only scrolling gestures (noPageZoom.ts, 5.12.2026).
+   Buttons keep "manipulation", the music keeps "none". */
+html.no-page-zoom,
+html.no-page-zoom body {
+  touch-action: pan-x pan-y;
+}
+
 #score {
   width: 100%;
   /* One finger enters notes; two fingers still zoom. */

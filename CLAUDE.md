@@ -460,6 +460,13 @@ Er läuft unter `…/?modul=voll`; seit 2.12.2026 startet auch der Link ohne Ang
   Mausrad bzw. zwei Finger auf dem Trackpad. Die Größe merkt sich das Gerät. Kommt beim Zoomen
   der zweite Finger dazu, verwirft die App, was der erste begonnen hat (keine Note, kein neuer
   Cursor). Modul 1 behält den Zoom des Browsers.
+- **Kein Browser-Zoom** (beschlossen 5.12.2026, weil der Seitenzoom Fehler verursachte; die
+  Einschränkung der Barrierefreiheit ist bewusst in Kauf genommen): In der Vollversion zoomt die
+  Seite nirgends, weder mit zwei Fingern noch mit Doppeltipp, auf iPad/iPhone (Safari) und
+  Android (Chrome), am Rechner auch nicht mit Strg + Mausrad. Nur der eigene Zoom der Noten
+  (Lupen) bleibt. Umgesetzt in `src/ui/noPageZoom.ts` (Viewport-Angabe, `touch-action: pan-x
+  pan-y`, Safari-Gesten, Doppeltipp-Schutz). Schnelles Tippen auf Buttons kommt weiter an
+  (zweimal „Ton höher“ = zwei Schritte).
 
 **Begrüßungsseite (beschlossen 23.11.2026, für das Vorstellen im Kollegium):** nur in der
 Vollversion, bei jedem Aufruf der Seite (geändert 23.11.2026, wichtig während der
