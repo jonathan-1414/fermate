@@ -3,6 +3,7 @@ import { DURATION_NAMES } from '../model/constants';
 import { ICONS } from './icons';
 import { DURATION_GLYPHS, button, iconButton } from './toolbar';
 import type { RevealPhase } from './timedReveal';
+import { KEY_HINTS } from '../input/keyboard';
 
 /**
  * The two toolbars of the full version (CLAUDE.md, section 5, "Leisten"):
@@ -109,6 +110,15 @@ function symbolOnly(b: HTMLButtonElement, name: string): HTMLButtonElement {
   return b;
 }
 
+/** Mac, iPhone and iPad: ⌘ instead of Ctrl (CLAUDE.md, "Eingabe über die Tastatur"). */
+const APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(`${navigator.platform} ${navigator.userAgent}`);
+
+/** The tooltip names the key as well: "Viertel (4)", "Rückgängig (Strg + Z)". */
+function withKey(b: HTMLButtonElement, name: string, key: string): void {
+  const shown = APPLE ? key.replace('Strg', '⌘').replace('Umschalt', '⇧') : key;
+  b.title = `${name} (${shown})`;
+}
+
 function group(label: string, ...buttons: HTMLButtonElement[]): HTMLDivElement {
   const g = document.createElement('div');
   g.className = 'tool-group';
@@ -211,6 +221,26 @@ export function createFullToolbar(top: HTMLElement, bottom: HTMLElement, actions
   const pasteButton = iconButton('Einfügen', ICONS.paste, actions.paste);
   const deleteButton = button('Löschen', actions.deleteSelection, { svg: ICONS.cross });
 
+  // The keys of the keyboard input in the tooltips (5.12.2026).
+  for (const { base, b } of baseButtons) withKey(b, DURATION_NAMES[base], KEY_HINTS[base]);
+  withKey(dotButton, 'Punkt', KEY_HINTS.dot);
+  withKey(tripletButton, 'Triole', KEY_HINTS.triplet);
+  withKey(tieButton, 'Haltebogen', KEY_HINTS.tie);
+  for (const { alter, b } of accidentalButtons) {
+    withKey(b, b.getAttribute('aria-label') ?? '', alter === 1 ? KEY_HINTS.sharp : alter === -1 ? KEY_HINTS.flat : KEY_HINTS.natural);
+  }
+  withKey(stepUpButton, 'Ton höher', KEY_HINTS.stepUp);
+  withKey(stepDownButton, 'Ton tiefer', KEY_HINTS.stepDown);
+  withKey(octaveUpButton, 'Oktave höher', KEY_HINTS.octaveUp);
+  withKey(octaveDownButton, 'Oktave tiefer', KEY_HINTS.octaveDown);
+  withKey(copyButton, 'Kopieren', KEY_HINTS.copy);
+  withKey(pasteButton, 'Einfügen', KEY_HINTS.paste);
+  withKey(deleteButton, 'Löschen', KEY_HINTS.delete);
+  withKey(undoButton, 'Rückgängig', KEY_HINTS.undo);
+  withKey(redoButton, 'Wiederholen', KEY_HINTS.redo);
+  withKey(zoomInButton, 'Größer', KEY_HINTS.zoomIn);
+  withKey(zoomOutButton, 'Kleiner', KEY_HINTS.zoomOut);
+
   const bottomMain = document.createElement('div');
   bottomMain.className = 'toolbar-main';
   bottomMain.append(
@@ -258,7 +288,7 @@ export function createFullToolbar(top: HTMLElement, bottom: HTMLElement, actions
         playIcon = icon;
       }
       playButton.setAttribute('aria-label', playName);
-      playButton.title = playName;
+      withKey(playButton, playName, KEY_HINTS.play);
       playButton.setAttribute('aria-pressed', String(state.playing));
       zoomInButton.disabled = !state.canZoomIn;
       zoomOutButton.disabled = !state.canZoomOut;

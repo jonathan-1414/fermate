@@ -111,3 +111,31 @@ export function positionAtTick(score: Score, staff: number, measure: number, tic
   }
   return events.length > 0 ? { staff, measure, tick: start - eventTicks(events[events.length - 1]) } : null;
 }
+
+/**
+ * The arrow keys (keyboard input): the start of the next (direction 1) or previous (-1)
+ * note or rest of the same staff, over the bar lines. A cursor inside a rest (after a
+ * shorter value was written) counts from where it stands. At the ends it stays.
+ */
+export function neighbourPosition(score: Score, at: Position, direction: 1 | -1): Position {
+  const staff = allStaves(score)[at.staff];
+  if (!staff) return at;
+  const events = staffEvents(staff);
+  const before = (e: Located) => e.measure < at.measure || (e.measure === at.measure && e.tick < at.tick);
+  const after = (e: Located) => e.measure > at.measure || (e.measure === at.measure && e.tick > at.tick);
+  const found = direction === 1 ? events.find(after) : [...events].reverse().find(before);
+  return found ? { staff: at.staff, measure: found.measure, tick: found.tick } : at;
+}
+
+/** The note before this position on its staff (not the one at it), or null. */
+export function noteBefore(score: Score, at: Position): Extract<ScoreEvent, { kind: 'note' }> | null {
+  const staff = allStaves(score)[at.staff];
+  if (!staff) return null;
+  const events = staffEvents(staff);
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    const isBefore = e.measure < at.measure || (e.measure === at.measure && e.tick < at.tick);
+    if (isBefore && e.event.kind === 'note') return e.event;
+  }
+  return null;
+}

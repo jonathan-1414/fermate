@@ -44,3 +44,20 @@ export function pitchFromDiatonic(index: number): Pitch {
 export function pitchAtStaffPosition(clef: 'treble' | 'bass', stepsBelowTopLine: number): Pitch {
   return pitchFromDiatonic(diatonicIndex(TOP_LINE[clef]) - stepsBelowTopLine);
 }
+
+/**
+ * Keyboard input (CLAUDE.md, "Eingabe über die Tastatur"): the note with this name that
+ * lies nearest to `near`, at most a fourth away (7 steps: the nearest is always unique).
+ * Without an accidental; the caller applies the key.
+ */
+export function nearestPitch(step: Step, near: Pitch): Pitch {
+  const target = STEPS.indexOf(step);
+  const from = diatonicIndex(near);
+  const up = (((target - (from % 7)) % 7) + 7) % 7; // 0..6 steps up to the name
+  return pitchFromDiatonic(up <= 3 ? from + up : from + up - 7);
+}
+
+/** The middle of a range (on the white keys): where the first typed note of a staff goes. */
+export function middlePitch(low: Pitch, high: Pitch): Pitch {
+  return pitchFromDiatonic(Math.round((diatonicIndex(low) + diatonicIndex(high)) / 2));
+}

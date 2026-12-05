@@ -85,6 +85,18 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         el('li', {}, el('strong', { textContent: 'Markieren:' }), ' Ganze Takte: auf die Taktnummer tippen. Sonst so:'),
       ),
       markingPicture(),
+      // Keyboard input (5.12.2026): at the computer or with a keyboard attached to the iPad.
+      el('h3', { textContent: 'Mit der Tastatur' }),
+      el('p', { textContent: 'Am Rechner oder mit angesteckter Tastatur am iPad. Die Tasten stehen auch im Tooltip der Buttons.' }),
+      el(
+        'ul',
+        {},
+        item('Noten:', 'c d e f g a h schreiben und gehen weiter. Umschalt + Buchstabe: Ton zum Akkord (Klavier).'),
+        item('Notenwerte:', '1 Ganze, 2 Halbe, 4 Viertel, 8 Achtel, 6 Sechzehntel. Dazu Punkt (.), Triole (3), Haltebogen (t), Pause (0).'),
+        item('Vorzeichen:', '# Kreuz, b Be, n Auflösung.'),
+        item('Bewegen:', '← → zur nächsten Note, ↑ ↓ Ton höher/tiefer, Strg + ↑ ↓ Oktave, Umschalt + ← → markieren.'),
+        item('Sonst:', 'Leertaste Abspielen, Entf Löschen, Strg + Z Rückgängig, Strg + C/V Kopieren/Einfügen (am Mac und iPad ⌘ statt Strg).'),
+      ),
     );
     dialog.append(scroller, el('div', { className: 'dialog-actions' }, go));
     // The dialog itself takes the focus, not the button (it would show as marked).

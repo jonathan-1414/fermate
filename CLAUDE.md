@@ -699,7 +699,7 @@ Unten im Einstellungsmenü steht der Link „Impressum und Lizenzen“; eine Fu�
   was klingt (gerade fertig geschrieben), beginnt sie am Anfang. Mit einer Markierung spielt sie
   nur den markierten Ausschnitt (nur die markierten Zeilen).
 
-**Eingabe über die Tastatur (beschlossen 5.12.2026, Schritt 5 nach der Beta):** nur Vollversion,
+**Eingabe über die Tastatur (beschlossen und gebaut 5.12.2026, Schritt 5 nach der Beta):** nur Vollversion,
 Modul 1 bleibt ohne Tastatur. Am iPad nur mit angesteckter Tastatur (die Bildschirmtastatur
 erscheint nur in Textfeldern). Wirkt nicht, solange ein Textfeld (Liedtext, Angaben) oder ein
 Fenster offen ist.
@@ -733,8 +733,15 @@ Fenster offen ist.
   nicht die Lage der Taste (Z/Y auf deutschen Tastaturen, `#`). Gehaltene Tasten wiederholen
   nur bei Pfeilen, nicht bei Buchstaben, Ziffern und Leertaste. Tasten für etwas, das gerade
   nicht erlaubt ist (z. B. `1` im 3/4, `3` im 6/8), tun nichts.
-- *Auffinden:* Die Tooltips der Buttons nennen die Taste („Viertel (4)“), die Kurzanleitung
-  bekommt einen kleinen Abschnitt „Mit der Tastatur“.
+- *Auffinden:* Die Tooltips der Buttons nennen die Taste („Viertel (4)“, am Mac und iPad mit ⌘),
+  die Kurzanleitung hat am Ende einen kleinen Abschnitt „Mit der Tastatur“.
+- Beim Bau festgelegt: Die Oktave richtet sich nach dem höchsten Ton der Note davor; liegt der
+  Ton außerhalb dessen, was sich eingeben lässt, nimmt die App die Oktave darüber bzw. darunter.
+  Shift + Buchstabe legt den neuen Akkordton nahe an den ausgewählten Ton. ← → wählen eine Note
+  aus wie ein Tipp (der nächste Tipp ändert sie); auf Pausen behält die Leiste den Wert, mit dem
+  man schreibt. `0` über Pausen ändert nichts und ist kein Rückgängig-Schritt, nur der Cursor
+  geht weiter. Code: `src/input/keyboard.ts` (Tastenzuordnung), Tastatur-Teil in
+  `src/ui/appFull.ts`.
 
 **Transponieren des Stücks (beschlossen 24.11.2026, gebaut 30.11.2026):** Anwendungsfall:
 eine Melodie, die in einer Tonart eingegeben wurde, in einer anderen haben. Gewählt statt eines
@@ -953,8 +960,8 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
    Darstellung, PDF.
 4. **Akkordsymbole mit Begleitung** (Abschnitt 5, „Akkordsymbole“): Datenmodell
    (`chordSymbols`, `accompaniment`), Eingabe, Darstellung, Begleitung im Mischpult, PDF.
-5. **Noteneingabe über die Tastatur** (Abschnitt 5, „Eingabe über die Tastatur“, Belegung
-   festgelegt 5.12.2026): angesteckte Tastatur am iPad oder Rechner.
+5. **Noteneingabe über die Tastatur** (fertig 5.12.2026; Abschnitt 5, „Eingabe über die
+   Tastatur“): angesteckte Tastatur am iPad oder Rechner.
 6. **Module aus der Vollversion** (Abschnitt 5, „Modul-Baukasten“), in drei Stufen:
    a) alle Funktionen der Vollversion intern abschaltbar machen (Schalter in `ModuleConfig`,
       Leisten blenden aus, Modell lehnt ab), noch ohne Baukasten;

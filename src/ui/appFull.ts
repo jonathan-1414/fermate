@@ -19,14 +19,15 @@ import {
   setAccidental,
   setTie,
   writeNoteAt,
+  writeRestAt,
 } from '../model/overwrite';
-import { pitchAtStaffPosition, pitchToMidi } from '../model/pitch';
+import { middlePitch, nearestPitch, parsePitch, pitchAtStaffPosition, pitchToMidi } from '../model/pitch';
 import { canSwitch, changeInstrument, chordTonesLost, completeStaves, entryRange, instrumentById, partNames, switchTargets } from '../model/instruments';
 import { createEmptyScore } from '../model/score';
 import { finishSyllable, setLyric, lyricAt, lyricPosition, splitLyric, typeLyric } from '../model/lyrics';
-import { eventAtPosition, nextPosition, positionAtTick } from '../model/sequence';
+import { eventAtPosition, neighbourPosition, nextPosition, noteBefore, positionAtTick } from '../model/sequence';
 import { allStaves, partOfStaff, staffAt } from '../model/staves';
-import type { BaseValue, Duration, Pitch, Position, Score, ScoreEvent } from '../model/types';
+import type { BaseValue, Duration, Pitch, Position, Score, ScoreEvent, Step } from '../model/types';
 import { soundingParts } from '../model/mix';
 import {
   type Clip,
@@ -45,6 +46,7 @@ import type { EditError, EditResult } from '../model/edit';
 import type { ModuleConfig } from '../modules/types';
 import { hitTest, staffPositionAt } from '../input/hitTest';
 import { attachScoreInput } from '../input/scoreInput';
+import { keyCommand, type KeyCommand } from '../input/keyboard';
 import { LYRIC_SIZE, MAX_ZOOM, MIN_ZOOM, renderFullScore, setDrawingZoom, ZOOM, type FullLayout, type StaffLayout } from '../render/renderFull';
 import { clampZoom, scrollAfterZoom, zoomForWheel } from '../input/zoom';
 import { loadZoom, saveZoom } from '../storage/zoom';
@@ -60,7 +62,7 @@ import { askForMeta, askHandIn, confirm, el, showInfo, showMessage, showScoreMen
 import { readFermateFile, type ReadError } from '../export/fermateFile';
 import { createLyricField } from './lyricField';
 import { createTimedReveal } from './timedReveal';
-import { createFullToolbar } from './toolbarFull';
+import { createFullToolbar, type FullToolbarActions } from './toolbarFull';
 import { showMixer, showTempo, type MixerPart } from './mixer';
 import { askInstruments, askMeter, showSettings, type MeterChoice } from './setup';
 import { createConfiguredScore } from '../model/setup';
@@ -324,7 +326,8 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
   wordmarkButton.setAttribute('aria-label', 'Kurzanleitung');
   wordmarkButton.addEventListener('click', () => void showWelcome('Schließen'));
   root.querySelector('header.toolbar')!.prepend(wordmarkButton);
-  const toolbar = createFullToolbar(root.querySelector('header.toolbar')!, root.querySelector('.toolbar-bottom')!, {
+  // The buttons' actions; the keyboard uses the same (see onKey).
+  const actions: FullToolbarActions = {
     zoomIn() {
       zoomStep(ZOOM_STEP);
     },
@@ -588,7 +591,8 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
       tone = Math.max(0, tone - 1);
       render();
     },
-  });
+  };
+  const toolbar = createFullToolbar(root.querySelector('header.toolbar')!, root.querySelector('.toolbar-bottom')!, actions);
 
   // "Liedtext": typing lyrics below the notes (CLAUDE.md, "Liedtext"). The field lies above the
   // drawing, because the drawing is made anew after every change.
@@ -1180,6 +1184,21 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     return true;
   }
 
+  /**
+   * After a note (or with the keyboard a rest) was written at `written`: the cursor goes on
+   * to `next`. On a rest the next tap writes; on a note it only selects. On a rest the
+   * toolbar keeps the value written with (a dot from "Punkt" and a finished triplet group
+   * end here); on a note it shows the note's value.
+   */
+  function wentOn(written: Position, next: Position): void {
+    cursor = next;
+    selectedByTap = false;
+    tone = 0;
+    duration = selectedNote()?.duration ?? valueAfterWriting(duration, dotOnce, leftTripletGroup(score, written, cursor));
+    noValueAt = null;
+    dotOnce = false;
+  }
+
   /** The preview note under the finger, if a note of the chosen value can be set there. */
   function previewAt(y: number): { at: Position; pitch: Pitch } | null {
     const pitch = pitchAt(y);
@@ -1342,15 +1361,7 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
         if (result.ok) {
           history.push(done.before);
           score = result.score;
-          cursor = nextPosition(score, preview.at);
-          selectedByTap = false; // on a rest: the next tap writes; on a note: it only selects
-          // On a rest the toolbar keeps the value written with (a dot from "Punkt" and
-          // a finished triplet group end here); on a note it shows the note's value.
-          duration =
-            selectedNote()?.duration ??
-            valueAfterWriting(duration, dotOnce, leftTripletGroup(score, preview.at, cursor));
-          noValueAt = null;
-          dotOnce = false;
+          wentOn(preview.at, nextPosition(score, preview.at));
         }
       }
       if (done?.kind === 'drag' && done.changed) history.push(done.before);
@@ -1382,6 +1393,168 @@ export function startFullApp(root: HTMLElement, module: ModuleConfig): void {
     },
     change() {},
     end() {},
+  });
+
+  // Keyboard input (CLAUDE.md, "Eingabe über die Tastatur", 5.12.2026): the keys do what
+  // the buttons do; letters write at the cursor like a tap and go on.
+
+  /** Shift + arrows: where the marking began and where it ends now (the cursor stands at its start). */
+  let keyMarking: { anchor: Position; end: Position; range: Range } | null = null;
+
+  /**
+   * The note a typed letter goes near (written, as shown): the note before the cursor (its
+   * highest tone), else the note at the cursor, else the middle of the instrument's range.
+   */
+  function nearForTyping(): Pitch {
+    const part = partOfStaff(score, cursor.staff);
+    const near = noteBefore(score, cursor) ?? selectedNote();
+    if (near) return toWritten(near.pitches[near.pitches.length - 1], part, score.keySignature);
+    const range = instrumentById(part?.instrument ?? '')?.range ?? module.range;
+    return toWritten(middlePitch(parsePitch(range.low), parsePitch(range.high)), part, score.keySignature);
+  }
+
+  /**
+   * The sounding pitch for a typed letter: the nearest note of that name, in the key as
+   * shown; an octave further in if it lies outside what can be entered, else null.
+   */
+  function typedPitch(step: Step, near: Pitch): Pitch | null {
+    const part = partOfStaff(score, cursor.staff);
+    const written = inKey(nearestPitch(step, near), staffKeys(score)[cursor.staff]);
+    const range = entryRange(module, part);
+    for (const shift of [0, 1, -1]) {
+      const pitch = toSounding({ ...written, octave: written.octave + shift }, part, score.keySignature);
+      const midi = pitchToMidi(pitch);
+      if (midi >= range.low && midi <= range.high) return pitch;
+    }
+    return null;
+  }
+
+  /** A letter: a note at the cursor (it overwrites a note there, decided 5.12.2026), then on. */
+  function typeNote(step: Step, chord: boolean): void {
+    if (chord) {
+      // Shift + letter: a tone more for the selected chord (piano only).
+      const near = shownPitch();
+      if (!near || !chordsOn(cursor.staff)) return;
+      const pitch = typedPitch(step, near);
+      if (pitch && commit(addChordTone(score, module, cursor, pitch))) {
+        followTone(pitch.step, pitch.octave, pitch.alter);
+        render();
+      }
+      return;
+    }
+    const pitch = typedPitch(step, nearForTyping());
+    if (!pitch) return;
+    const at = cursor;
+    if (!commit(writeNoteAt(score, module, at, [pitch], duration))) return;
+    wentOn(at, nextPosition(score, at));
+    render();
+  }
+
+  /** "0": a rest of the chosen value at the cursor, then on. */
+  function typeRest(): void {
+    const at = cursor;
+    const result = writeRestAt(score, module, at, duration);
+    if (!result.ok) return;
+    // Over rests nothing changes: then it is no undo step, the cursor only goes on.
+    if (JSON.stringify(result.score.parts) !== JSON.stringify(score.parts)) commit(result);
+    else marked = null;
+    wentOn(at, result.next);
+    render();
+  }
+
+  /** ← →: to the next or previous note or rest; with Shift the marking grows or shrinks. */
+  function moveCursor(direction: 1 | -1, marking: boolean): void {
+    if (marking) {
+      const from = keyMarking && marked === keyMarking.range ? keyMarking : { anchor: cursor, end: cursor };
+      const end = neighbourPosition(score, from.end, direction);
+      mark(rangeBetween(score, from.anchor, markablePosition(end)));
+      keyMarking = marked && { anchor: from.anchor, end, range: marked };
+      render();
+      return;
+    }
+    marked = null;
+    cursor = neighbourPosition(score, cursor, direction);
+    // Chosen on purpose, like a tap; on a note the toolbar shows its value, on a rest it
+    // keeps the value one writes with (so that one can go on typing).
+    selectedByTap = true;
+    tone = 0;
+    noValueAt = null;
+    dotOnce = false;
+    duration = selectedNote()?.duration ?? duration;
+    render();
+  }
+
+  /** Is this value possible here (the toolbar hides or greys out the others)? */
+  function possible(d: Duration): boolean {
+    return isAllowedDuration(module, score.timeSignature, d) && fitsTimeSignature(score.timeSignature, d);
+  }
+
+  function zoomReset(): void {
+    const sc = scroller();
+    if (!sc) return;
+    const view = sc.getBoundingClientRect();
+    zoomTo(ZOOM, view.left + view.width / 2, view.top + view.height / 2);
+    saveZoom(zoom);
+    render();
+  }
+
+  function onKey(command: KeyCommand): void {
+    switch (command.kind) {
+      case 'note':
+        return typeNote(command.step, command.chord);
+      case 'rest':
+        return typeRest();
+      case 'value':
+        if (possible(plain(command.base))) actions.selectBase(command.base);
+        return;
+      case 'dot':
+        if (!noValue() && possible({ base: duration.base, dotted: true, triplet: false })) actions.toggleDot();
+        return;
+      case 'triplet':
+        if (!noValue() && possible({ base: duration.base, dotted: false, triplet: true })) actions.toggleTriplet();
+        return;
+      case 'tie':
+        if (module.ties) actions.toggleTie();
+        return;
+      case 'accidental':
+        return actions.setAccidental(command.alter);
+      case 'move':
+        return moveCursor(command.direction, command.mark);
+      case 'step':
+        return actions.step(command.direction);
+      case 'octave':
+        return actions.octave(command.direction);
+      case 'delete':
+        return actions.deleteSelection();
+      case 'undo':
+        return actions.undo();
+      case 'redo':
+        return actions.redo();
+      case 'copy':
+        return actions.copy();
+      case 'paste':
+        return actions.paste();
+      case 'play':
+        return actions.togglePlay();
+      case 'zoom':
+        if (command.direction === 1) actions.zoomIn();
+        else if (command.direction === -1) actions.zoomOut();
+        else zoomReset();
+        return;
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing) return;
+    // Not while a window is open, lyrics are typed or a finger is on the music.
+    if (document.querySelector('dialog[open]') || lyricField.isOpen() || gesture) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('input, select, textarea, [contenteditable]')) return;
+    const command = keyCommand(event);
+    if (!command) return; // not the app's: the browser or the system keeps it
+    // Before the browser: the space bar must not press a button with the focus or scroll.
+    event.preventDefault();
+    onKey(command);
   });
 
   // Ctrl + mouse wheel, or two fingers on a trackpad: the same on a computer.

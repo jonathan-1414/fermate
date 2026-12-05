@@ -5,7 +5,7 @@ import { clearSpan, fromItems, groupAt, type Item, type NoteEvent, toItems } fro
 import { beatLength, fullMeasureLength, isCompound, measureLengths, splitIntoValues } from './meter';
 import { entryRange, instrumentById } from './instruments';
 import { parsePitch, pitchToMidi } from './pitch';
-import { cleanTies, indexAt, samePitch, staffEvents, tieChain } from './sequence';
+import { cleanTies, indexAt, nextPosition, samePitch, staffEvents, tieChain } from './sequence';
 import { allStaves, partOfStaff } from './staves';
 import type { Duration, Pitch, Position, Score, Staff, TimeSignature } from './types';
 
@@ -194,6 +194,36 @@ export function writeNoteAt(score: Score, module: ModuleConfig, at: Position, pi
   if (durationTicks(duration) > ctx.lengths[at.measure] - at.tick && !module.ties) return fail('does-not-fit');
   const error = writeNote(ctx, at, sortPitches(pitches).map((p) => ({ ...p })), duration, false);
   return error ?? done(ctx);
+}
+
+/**
+ * Keyboard input, key "0": a rest of this value at the cursor. It overwrites like a note
+ * (also over the bar line); `next` is where the cursor goes, right behind the rest.
+ */
+export function writeRestAt(
+  score: Score,
+  module: ModuleConfig,
+  at: Position,
+  duration: Duration,
+): { ok: true; score: Score; next: Position } | Fail {
+  // Written as a note that the instrument can play, then made rest again.
+  const low = instrumentById(partOfStaff(score, at.staff)?.instrument ?? '')?.range.low ?? module.range.low;
+  const written = writeNoteAt(score, module, at, [parsePitch(low)], duration);
+  if (!written.ok) return written;
+  const next = nextPosition(written.score, at);
+  const staff = allStaves(written.score)[at.staff];
+  const events = staffEvents(staff);
+  // Over the bar line the note was tied: all its parts become rest.
+  const index = indexAt(events, at);
+  const parts = tieChain(events, index)
+    .filter((i) => i >= index) // a tie from a note before stays with that note
+    .map((i) => events[i]);
+  let result = written.score;
+  for (const part of parts) {
+    const removed = deleteNoteAt(result, { staff: at.staff, measure: part.measure, tick: part.tick });
+    if (removed.ok) result = removed.score;
+  }
+  return { ok: true, score: result, next };
 }
 
 /** The note at a position (with its index in the staff's events), or null. */
