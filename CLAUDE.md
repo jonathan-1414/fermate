@@ -925,3 +925,15 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
    b) zwei oder drei feste Module festlegen und im Unterricht ausprobieren, um zu sehen, welche
       Schalter gebraucht werden;
    c) die Baukasten-Seite für Lehrkräfte, mit diesen Modulen als Vorlagen, erzeugt den Link.
+7. **Anleitung für KI: Noten aus einem Foto** (Vorhaben, aufgenommen 5.12.2026, vorerst
+   zurückgestellt): Eine Textdatei (z. B. `fermate-ki-anleitung.md`) zum Herunterladen über einen
+   unauffälligen Link in der Vollversion. Lehrkräfte geben sie zusammen mit dem Foto einer
+   Notenzeile einer KI (ChatGPT, Claude, Gemini; auch als Claude-Skill nutzbar), die daraus eine
+   `.fermate`-Datei erzeugt; geöffnet wird sie über „+“ → „Datei öffnen“. Kein Server, Fermate
+   selbst nutzt keine KI. Die Anleitung erklärt das Dateiformat (Instrumente, Schlüssel, Ticks,
+   Tonnamen, Haltebögen, Liedtext), enthält ein vollständiges Beispiel und typische Fehler
+   (vor allem: jeder Takt genau voll). Ein Test prüft, dass das Beispiel eine gültige Datei ist.
+   Zuerst nur die Anleitung, mit einigen echten Fotos erproben; danach entscheiden, ob genauere
+   Fehlermeldungen beim Öffnen („Takt 5, Violine: eine Achtel zu viel“) oder ein nachsichtiges
+   Öffnen (fehlende Pausen auffüllen) nötig sind. Hinweis für Lehrkräfte: Das Foto geht an den
+   Anbieter der KI, keine Schülerdaten aufs Bild.
