@@ -3,7 +3,7 @@
 Ein kleines Notensatzprogramm als WebApp für den Musikunterricht, vor allem auf dem iPad.
 Schüler.innen sehen, was sie hören, und hören, was sie schreiben.
 
-**Online:** https://jonathan-1414.github.io/fermate/
+**Online:** https://fermate.org
 
 Alle Daten bleiben auf dem Gerät. Es gibt keinen Server und keine Konten.
 

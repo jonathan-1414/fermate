@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // GitHub Pages serves the app at https://<user>.github.io/fermate/
-  base: '/fermate/',
+  // Relative paths: the app has no routes with sub-paths (only ?modul=…), so the build
+  // works at any address, e.g. https://fermate.org/ (custom domain on GitHub Pages).
+  base: './',
   test: {
     include: ['src/**/*.test.ts'],
   },
