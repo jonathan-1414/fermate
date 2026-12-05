@@ -699,6 +699,32 @@ Unten im Einstellungsmenü steht der Link „Impressum und Lizenzen“; eine Fu�
   was klingt (gerade fertig geschrieben), beginnt sie am Anfang. Mit einer Markierung spielt sie
   nur den markierten Ausschnitt (nur die markierten Zeilen).
 
+**Eingabe über die Tastatur (beschlossen 5.12.2026, Schritt 5 nach der Beta):** nur Vollversion,
+Modul 1 bleibt ohne Tastatur. Am iPad nur mit angesteckter Tastatur (die Bildschirmtastatur
+erscheint nur in Textfeldern). Wirkt nicht, solange ein Textfeld (Liedtext, Angaben) oder ein
+Fenster offen ist.
+- *Tonhöhen:* `c d e f g a h` schreiben an der Cursor-Stelle eine Note und setzen den Cursor
+  weiter, wie ein Tipp aufs Notensystem; die Note folgt der Tonart (f in G-Dur → fis).
+  Shift + Buchstabe fügt dem ausgewählten Akkord einen Ton hinzu (nur Klavier).
+- *Oktave:* der Ton, der der vorigen Note am nächsten liegt (höchstens eine Quarte entfernt);
+  die erste Note einer Zeile in der Mitte des Tonumfangs.
+- *Vorzeichen* für die ausgewählte Note: `#` Kreuz, `b` Be (der Ton b also `h`, dann `b`),
+  `n` Auflösung.
+- *Notenwerte:* `1` Ganze, `2` Halbe, `4` Viertel, `8` Achtel, `6` Sechzehntel; `.` Punkt,
+  `3` Triole, `t` Haltebogen. Sie wirken wie die Buttons der Leiste.
+- *Pause:* `0` schreibt eine Pause im gewählten Wert und setzt den Cursor weiter (Ausnahme von
+  „kein Button Pause“, nur über die Tastatur).
+- *Bewegen und Bearbeiten:* ← → Cursor zur vorigen/nächsten Note oder Pause; ↑ ↓ Ton höher/tiefer;
+  Strg + ↑ ↓ (Mac/iPad ⌘) Oktave höher/tiefer; Shift + ← → markieren; Entf/⌫ Löschen;
+  Strg + Z / Strg + Shift + Z Rückgängig/Wiederholen; Strg + C / Strg + V Kopieren/Einfügen;
+  Leertaste Abspielen/Stopp. Ein anderes Instrument wählt man weiter durch Antippen (keine
+  Taste dafür, Bild ↑/↓ bewusst nicht belegt).
+- Bei transponiert angezeigten Instrumenten gilt der angezeigte (gegriffene) Notenname.
+  Beim Eingeben erklingt kein Ton (wie beim Tippen).
+- Keine Tasten für Liedtext (eigenes Feld) und Akkordsymbole (noch nicht gebaut).
+- *Auffinden:* Die Tooltips der Buttons nennen die Taste („Viertel (4)“), die Kurzanleitung
+  bekommt einen kleinen Abschnitt „Mit der Tastatur“.
+
 **Transponieren des Stücks (beschlossen 24.11.2026, gebaut 30.11.2026):** Anwendungsfall:
 eine Melodie, die in einer Tonart eingegeben wurde, in einer anderen haben. Gewählt statt eines
 MusicXML-Imports (Umweg über MuseScore, das es auf dem iPad nicht zum Bearbeiten gibt).
@@ -916,9 +942,8 @@ Schritte 1–3 vom Kleinsten zum Größten. Die übrigen Punkte „nach der Beta
    Darstellung, PDF.
 4. **Akkordsymbole mit Begleitung** (Abschnitt 5, „Akkordsymbole“): Datenmodell
    (`chordSymbols`, `accompaniment`), Eingabe, Darstellung, Begleitung im Mischpult, PDF.
-5. **Noteneingabe über die Tastatur** (iPad-Tastatur oder Computer), z. B. „4“ für Viertel,
-   „c“ für die Note c. Einzelheiten (Tastenbelegung, Oktaven, Vorzeichen, Pausen) werden vor
-   dem Bau geklärt.
+5. **Noteneingabe über die Tastatur** (Abschnitt 5, „Eingabe über die Tastatur“, Belegung
+   festgelegt 5.12.2026): angesteckte Tastatur am iPad oder Rechner.
 6. **Module aus der Vollversion** (Abschnitt 5, „Modul-Baukasten“), in drei Stufen:
    a) alle Funktionen der Vollversion intern abschaltbar machen (Schalter in `ModuleConfig`,
       Leisten blenden aus, Modell lehnt ab), noch ohne Baukasten;
