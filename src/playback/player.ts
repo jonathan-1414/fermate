@@ -48,14 +48,21 @@ export interface PlayerOptions {
  * Declaring it as music playback makes it sound like a music app (Safari 17+; other
  * browsers have no audioSession and ignore this).
  */
-function declareMusicPlayback(): void {
+function declareMusicPlayback(again = false): void {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   if (!session) return;
   try {
+    // Setting it anew makes Safari set up its audio session again (see wake()).
+    if (again) session.type = 'auto';
     session.type = 'playback';
   } catch {
     // not allowed in this browser: keep the default
   }
+}
+
+/** The browser's own audio context (Tone.js wraps it). */
+function rawContext(): AudioContext {
+  return Tone.getContext().rawContext as AudioContext;
 }
 
 export function createPlayer(events: PlayerEvents, options: PlayerOptions = {}): Player {
@@ -120,11 +127,35 @@ export function createPlayer(events: PlayerEvents, options: PlayerOptions = {}):
     sounding = new Map();
     report();
     events.onEnd();
+    if (document.hidden) rest(); // ended while the app was in the background
+  }
+
+  /**
+   * The iPad locks or the app goes to the background: pause the audio ourselves. If iOS
+   * cuts it off instead while it runs, the sound of the whole tab can stay silent, even
+   * after reloading the page (seen 5.12.2026 on the iPad, Safari and Firefox). Not while
+   * playing: the music may go on in the background.
+   */
+  function rest(): void {
+    if (playing) return;
+    const context = rawContext();
+    if (context.state === 'running') context.suspend().catch(() => {});
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) rest();
+  });
+  window.addEventListener('pagehide', rest);
+
+  /** On a touch after a pause or an interruption: set up the audio session again, then resume. */
+  function wake(): void {
+    if (Tone.getContext().state === 'running') return;
+    declareMusicPlayback(true);
+    void Tone.start().catch(() => {});
   }
 
   return {
     unlock() {
-      if (Tone.getContext().state !== 'running') void Tone.start();
+      wake();
       ensureVoices();
     },
 
@@ -136,6 +167,7 @@ export function createPlayer(events: PlayerEvents, options: PlayerOptions = {}):
     async play(schedule, mix) {
       stop();
       const mine = ++request;
+      wake();
       await Tone.start();
       ensureVoices();
       setMix(mix);

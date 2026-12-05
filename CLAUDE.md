@@ -341,6 +341,10 @@ const modul1: ModuleConfig = {
 - Play/Stop-Button, Tempo fest ♩ = 90, Klavierklang.
 - Auf dem iPhone klingt die Wiedergabe auch im Stummmodus (`navigator.audioSession.type =
   'playback'`, Safari ab iOS 17), sonst schaltet Safari den Ton stumm.
+- Geht die App in den Hintergrund (Gerät gesperrt), pausiert sie den Ton selbst (nicht während
+  der Wiedergabe); beim nächsten Tippen meldet sie ihn neu an und setzt ihn fort (5.12.2026:
+  auf dem iPad blieb der Ton nach langem Sperren stumm, auch nach Neuladen, erst ein neuer
+  Tab half).
 - Die klingende Note leuchtet auf (mitlaufende Markierung, `Tone.Draw`).
 - Lücken klingen als Pausen (Stille). Gesetzte Pausen sind ebenfalls still, die mitlaufende
   Markierung läuft aber über sie.
