@@ -482,8 +482,10 @@ Testphase), bei einer neuen Partitur vor dem Startassistenten; außerdem über d
 „Kurzanleitung“ unten im Einstellungsmenü und über einen Tipp auf die Wortmarke (2.12.2026). Sie beginnt immer oben: Nur der Text scrollt,
 der Button „Los geht’s“ steht fest darunter (Safari scrollte sonst bis zum Button). Inhalt: große Wortmarke, Unterzeile „Notensatz für den Musikunterricht,
 klar gestaltet, fürs iPad gemacht“ (bis 2.12.2026 „schlicht“), hell-orange hinterlegt „Testversion: Fermate wird gerade erprobt.
-Manches ändert sich noch, Rückmeldungen sind willkommen:“ und die Kontaktadresse als Link, vier
-Kernpunkte (Schreiben und hören, Bewusst reduziert, Ruhiges Erscheinungsbild, Ohne Konto), „So geht’s“ mit vier Sätzen (seit 2.12.2026 auch: Pausen entstehen von selbst, eine Note löschen ergibt eine Pause; weiter im Stück über die Übersichtsleiste, Wischen scrollt nicht) und für das Markieren ein ruhendes Bild in drei
+Manches ändert sich noch. Zukünftig soll es Module für konkrete Unterrichtssituationen geben,
+die nur zeigen, was gerade gebraucht wird (Satz seit 7.12.2026). Rückmeldungen sind willkommen:“ und die Kontaktadresse als Link, vier
+Kernpunkte (Schreiben und hören, Bewusst reduziert, Ruhiges Erscheinungsbild, Ohne Konto), „So geht’s“ mit vier Sätzen (seit 2.12.2026 auch: Pausen entstehen von selbst, eine Note löschen ergibt eine Pause; weiter im Stück über die Übersichtsleiste, Wischen scrollt nicht; seit 7.12.2026 im ersten Punkt: Finger aufs Notensystem legen, die
+graue Note auf die richtige Linie schieben, loslassen) und für das Markieren ein ruhendes Bild in drei
 Schritten (erste Note antippen, auf der letzten den Finger kurz liegen lassen, markiert) plus
 „Ganze Takte: auf die Taktnummer tippen“. Geschlossen mit „Los geht’s“ (aus dem Menü:
 „Schließen“). Modul 1 hat keine Begrüßungsseite.

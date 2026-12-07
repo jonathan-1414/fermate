@@ -63,7 +63,7 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         'p',
         { className: 'welcome-test' },
         el('strong', { textContent: 'Testversion: ' }),
-        'Fermate wird gerade erprobt. Manches ändert sich noch, Rückmeldungen sind willkommen: ',
+        'Fermate wird gerade erprobt. Manches ändert sich noch. Zukünftig soll es Module für konkrete Unterrichtssituationen geben, die nur zeigen, was gerade gebraucht wird. Rückmeldungen sind willkommen: ',
         contactLink(),
       ),
       el(
@@ -78,7 +78,7 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
       el(
         'ul',
         {},
-        el('li', {}, el('strong', { textContent: 'Notenwert' }), ' unten wählen, aufs Notensystem tippen.'),
+        el('li', {}, el('strong', { textContent: 'Notenwert' }), ' unten wählen, dann den Finger aufs Notensystem legen: Die Note erscheint grau. Auf die richtige Linie schieben, loslassen, fertig.'),
         el('li', {}, 'Antippen ', el('strong', { textContent: 'wählt aus' }), ', ein zweiter Tipp ', el('strong', { textContent: 'ändert' }), '.'),
         el('li', {}, el('strong', { textContent: 'Pausen' }), ' entstehen von selbst. Wer eine Pause will, löscht eine Note.'),
         el('li', {}, el('strong', { textContent: 'Scrollen im Stück:' }), ' auf die Leiste unter den Noten tippen (bei vielen Instrumenten auch rechts). Wischen scrollt nicht.'),
