@@ -391,7 +391,9 @@ const modul1: ModuleConfig = {
   Die Schule wird nicht ausgeschrieben (kann nach Absprache mit der Schulleitung ergänzt
   werden). Postanschrift seit 7.12.2026 über einen Impressum-Dienst („c/o Impressumservice
   Dein-Impressum“, ebenfalls in `CONTACT`), weiter nur im Fenster, keine eigene Seite
-  (entschieden 7.12.2026). Das Fenster beginnt mit „Impressum und Kontakt“ (Name, Anschrift, E-Mail als Link mit Betreff
+  (entschieden 7.12.2026). Seit 7.12.2026 steht das Impressum (Name, Anschrift, E-Mail) in
+  der Vollversion zusätzlich ganz unten in der Kurzanleitung, also einen Tipp entfernt über die
+  Wortmarke. Das Fenster beginnt mit „Impressum und Kontakt“ (Name, Anschrift, E-Mail als Link mit Betreff
   „Fermate: Rückmeldung“) und „Datenschutz“ (alles bleibt im Browser; GitHub Pages speichert
   beim Aufruf Verbindungsdaten wie die IP-Adresse; sonst nichts von fremden Servern), danach
   die Lizenzen. Die Kurzanleitung nennt die Adresse im Kästchen „Testversion“.

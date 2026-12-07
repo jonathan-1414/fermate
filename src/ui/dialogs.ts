@@ -343,6 +343,17 @@ export function contactLink(): HTMLAnchorElement {
   return el('a', { href: `mailto:${CONTACT.email}?subject=${subject}`, textContent: CONTACT.email });
 }
 
+/** Name, postal address and e-mail, one per line (info dialog and welcome page). */
+export function imprintText(): HTMLParagraphElement {
+  return el(
+    'p',
+    { className: 'dialog-text' },
+    ...[CONTACT.name, ...CONTACT.address].flatMap((line) => [line, el('br')]),
+    'E-Mail: ',
+    contactLink(),
+  );
+}
+
 /** A link that opens in a new tab, so the score stays open. */
 function externalLink(text: string, href: string): HTMLAnchorElement {
   return el('a', { href, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
@@ -367,13 +378,7 @@ export function showInfo(): void {
       ' steht unter der Lizenz GNU AGPL 3.0.',
     ),
     el('h3', { textContent: 'Impressum und Kontakt' }),
-    el(
-      'p',
-      { className: 'dialog-text' },
-      ...[CONTACT.name, ...CONTACT.address].flatMap((line) => [line, el('br')]),
-      'E-Mail: ',
-      contactLink(),
-    ),
+    imprintText(),
     el('h3', { textContent: 'Datenschutz' }),
     el(
       'p',

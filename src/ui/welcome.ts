@@ -1,4 +1,4 @@
-import { contactLink, el, showDialog, textButton } from './dialogs';
+import { contactLink, el, imprintText, showDialog, textButton } from './dialogs';
 import { createWordmark } from './wordmark';
 
 /**
@@ -97,6 +97,9 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         item('Bewegen:', '← → zur nächsten Note, ↑ ↓ Ton höher/tiefer, Strg + ↑ ↓ Oktave, Umschalt + ← → markieren.'),
         item('Sonst:', 'Leertaste Abspielen, Entf Löschen, Strg + Z Rückgängig, Strg + C/V Kopieren/Einfügen (am Mac und iPad ⌘ statt Strg).'),
       ),
+      // Imprint at the very bottom, so it is one tap away via the wordmark (7.12.2026).
+      el('h3', { textContent: 'Impressum' }),
+      imprintText(),
     );
     dialog.append(scroller, el('div', { className: 'dialog-actions' }, go));
     // The dialog itself takes the focus, not the button (it would show as marked).
