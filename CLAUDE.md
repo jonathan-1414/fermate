@@ -389,7 +389,9 @@ const modul1: ModuleConfig = {
 - **Impressum und Datenschutz** (2.12.2026, beide Module): Fermate gehört zu Jonathans Arbeit
   für die Schule, Kontakt deshalb über die Dienstadresse (in `CONTACT`, `src/ui/dialogs.ts`).
   Die Schule wird nicht ausgeschrieben (kann nach Absprache mit der Schulleitung ergänzt
-  werden). Das Fenster beginnt mit „Impressum und Kontakt“ (Name, E-Mail als Link mit Betreff
+  werden). Postanschrift seit 7.12.2026 über einen Impressum-Dienst („c/o Impressumservice
+  Dein-Impressum“, ebenfalls in `CONTACT`), weiter nur im Fenster, keine eigene Seite
+  (entschieden 7.12.2026). Das Fenster beginnt mit „Impressum und Kontakt“ (Name, Anschrift, E-Mail als Link mit Betreff
   „Fermate: Rückmeldung“) und „Datenschutz“ (alles bleibt im Browser; GitHub Pages speichert
   beim Aufruf Verbindungsdaten wie die IP-Adresse; sonst nichts von fremden Servern), danach
   die Lizenzen. Die Kurzanleitung nennt die Adresse im Kästchen „Testversion“.

@@ -330,8 +330,12 @@ export function askHandIn(options: {
   });
 }
 
-/** Who makes Fermate and how to reach him (Impressum, 2.12.2026). */
-export const CONTACT = { name: 'Jonathan Heuer', email: 'jonathan.heuer@bertha.schule-ob.de' };
+/** Who makes Fermate and how to reach him (Impressum, 2.12.2026; postal address 7.12.2026). */
+export const CONTACT = {
+  name: 'Jonathan Heuer',
+  address: ['c/o Impressumservice Dein-Impressum', 'Stettiner Str. 41', '35410 Hungen'],
+  email: 'jonathan.heuer@bertha.schule-ob.de',
+};
 
 /** The contact address as a link: opens the device's mail program with a subject. */
 export function contactLink(): HTMLAnchorElement {
@@ -363,7 +367,13 @@ export function showInfo(): void {
       ' steht unter der Lizenz GNU AGPL 3.0.',
     ),
     el('h3', { textContent: 'Impressum und Kontakt' }),
-    el('p', { className: 'dialog-text' }, `${CONTACT.name}`, el('br'), 'E-Mail: ', contactLink()),
+    el(
+      'p',
+      { className: 'dialog-text' },
+      ...[CONTACT.name, ...CONTACT.address].flatMap((line) => [line, el('br')]),
+      'E-Mail: ',
+      contactLink(),
+    ),
     el('h3', { textContent: 'Datenschutz' }),
     el(
       'p',
