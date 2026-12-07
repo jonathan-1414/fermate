@@ -46,6 +46,15 @@ function markingPicture(): HTMLElement {
   );
 }
 
+/** A small padlock in front of the privacy line (our own drawing). */
+function lockIcon(): HTMLElement {
+  return Object.assign(document.createElement('span'), {
+    className: 'welcome-lock',
+    innerHTML:
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
+  });
+}
+
 /** Shows the welcome page; resolves when it is closed. */
 export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
   return new Promise((resolve) => {
@@ -58,7 +67,14 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
     // scrolled the whole dialog down to the button at the bottom, 23.11.2026).
     const scroller = el('div', { className: 'welcome-body' });
     scroller.append(
-      el('div', { className: 'welcome-head' }, mark, el('p', { className: 'welcome-tagline', textContent: 'Notensatz für den Musikunterricht, klar gestaltet, fürs iPad gemacht' })),
+      el(
+        'div',
+        { className: 'welcome-head' },
+        mark,
+        el('p', { className: 'welcome-tagline', textContent: 'Notensatz für den Musikunterricht, klar gestaltet, fürs iPad gemacht' }),
+        // Privacy first (7.12.2026): the first question of colleagues and parents.
+        el('p', { className: 'welcome-privacy' }, lockIcon(), 'Alle Daten bleiben auf diesem Gerät. Fermate braucht kein Konto und schickt nichts an einen Server.'),
+      ),
       el(
         'p',
         { className: 'welcome-test' },
@@ -72,7 +88,7 @@ export function showWelcome(buttonLabel = 'Los geht’s'): Promise<void> {
         item('Schreiben und hören:', 'Jedes Stück lässt sich sofort mit echten Instrumentenklängen abspielen. Die Klänge lassen sich jederzeit ändern.'),
         item('Bewusst reduziert:', 'bis zu 10 Instrumente, Klavier mit Akkorden, gängige Takt- und Tonarten.'),
         item('Ruhiges Erscheinungsbild:', 'Das Notenbild steht im Mittelpunkt.'),
-        item('Ohne Konto:', 'Alles bleibt auf dem Gerät. Speichern als Datei, PDF oder Audio (MP3), Weitergabe über das Teilen-Menü.'),
+        item('Speichern und weitergeben:', 'als Datei, PDF oder Audio (MP3), über das Teilen-Menü.'),
       ),
       el('h3', { textContent: 'So geht’s' }),
       el(

@@ -967,6 +967,21 @@ html.no-page-zoom body {
 .welcome-tagline {
   margin: 8px 0 0;
 }
+/* Privacy line under the tagline (7.12.2026): a little smaller, not muted */
+.welcome-privacy {
+  margin: 6px 0 0;
+  font-size: 0.9em;
+}
+.welcome-lock svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
 .welcome-test {
   padding: 10px 12px;
   border-radius: var(--radius);
